@@ -39,4 +39,15 @@ class AppStrings {
     {"name": "Dr Sara Trabelsi", "speciality": "Dermatologist"},
     {"name": "Dr Ali Mansour", "speciality": "Dentist"},
     {"name": "Dr Yasmine Kallel", "speciality": "Pediatrician"}];
+   
+
+  static const dashboardTitle = "Admin Dashboard";
+
+  static const String doctor = "Doctors";
+  static const String patients = "Patients";
+  static const String appointments = "Appointments";
+
+  static const String logout = "Logout";
+
+
 }

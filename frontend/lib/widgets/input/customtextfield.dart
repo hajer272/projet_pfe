@@ -39,7 +39,8 @@ class _CustomtextfieldState extends State<Customtextfield> {
         hintStyle: TextStyle(color: Colors.grey[600]),
          filled: true,
          fillColor: Colors.grey[200],
-        prefixIcon: Icon(widget.icon),
+        prefixIcon: Icon(widget.icon,
+        color: AppColors.primary_color,),
 
         suffixIcon: widget.isPassword
             ? IconButton(

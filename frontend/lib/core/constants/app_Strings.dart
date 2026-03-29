@@ -33,21 +33,18 @@ class AppStrings {
   static const topDoctors = "Top Doctors";
   static const seeAll = "see all";
   static const searchCategories = "Search Categories";
+  static const send_link = "Send Link";
+  static const sign_up = "Sign Up";
   static const profile = "Profile";
    static final doctors = [
     {"name": "Dr Ahmed Ben Ali", "speciality": "Cardiologist"},
     {"name": "Dr Sara Trabelsi", "speciality": "Dermatologist"},
     {"name": "Dr Ali Mansour", "speciality": "Dentist"},
     {"name": "Dr Yasmine Kallel", "speciality": "Pediatrician"}];
-   
-
-  static const dashboardTitle = "Admin Dashboard";
-
   static const String doctor = "Doctors";
   static const String patients = "Patients";
   static const String appointments = "Appointments";
 
-  static const String logout = "Logout";
 
 
 }

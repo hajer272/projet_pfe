@@ -14,7 +14,7 @@ class PrimaryButton extends StatelessWidget {
     return ElevatedButton(
        style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.primary_color, // Couleur de fond du bouton
-          padding: EdgeInsets.symmetric(horizontal: 24, vertical: 12), // Espacement interne du bouton
+          padding: const EdgeInsets.only(left: 25,right: 25),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(8), // Bordure arrondie du bouton
           ),

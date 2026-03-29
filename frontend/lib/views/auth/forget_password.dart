@@ -1,9 +1,12 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:projet_pfe/core/constants/app_Strings.dart';
 import 'package:projet_pfe/core/constants/app_colors.dart';
 import 'package:projet_pfe/core/utils/validators.dart';
 import 'package:projet_pfe/views/navigation/navigation.dart';
+import 'package:projet_pfe/widgets/buttons/Primary_button.dart';
 import 'package:projet_pfe/widgets/input/customtextfield.dart';
+
 class ForgetPassword extends StatefulWidget {
   const ForgetPassword({super.key});
 
@@ -27,6 +30,7 @@ class _ForgetPasswordState extends State<ForgetPassword> {
             child: Column(
               children: [
                 const SizedBox(height: 90),
+
                 const Text(
                   "Forget Password",
                   style: TextStyle(
@@ -35,45 +39,51 @@ class _ForgetPasswordState extends State<ForgetPassword> {
                     color: AppColors.Textprimary_color,
                   ),
                 ),
+
                 const SizedBox(height: 30),
 
-                // Champ Email avec Customtextfield + Validators
-                Customtextfield(
-                  hintText: "Email",
-                  controller: emailController,
-                  icon: Icons.email,
-                  validator: Validators.validateEmail,
-                ),
-                const SizedBox(height: 90),
-
-                // Bouton Send Link
-                Container(
-                  height: 54,
-                  width: 310,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF0C6A57),
-                    borderRadius: BorderRadius.circular(17),
-                  ),
-                  child: CupertinoButton(
-                    child: const Text(
-                      "Send link",
-                      style: TextStyle(
-                        color: Colors.white,
-                      ),
-                    ),
-                    onPressed: () {
-                      if (_formKey.currentState!.validate()) {
-                        // Validation OK → navigation
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => const Navigation(),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 25),
+                  child: Column(
+                    children: [
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          "Email",
+                          style: TextStyle(
+                            color: AppColors.Textprimary_color,
+                            fontSize: 19,
                           ),
-                        );
-                      } else {
-                        print("Email invalide");
-                      }
-                    },
+                        ),
+                      ),
+
+                      const SizedBox(height: 10),
+
+                      Customtextfield(
+                        hintText: "enter your email",
+                        controller: emailController,
+                        icon: Icons.email,
+                        validator: Validators.validateEmail,
+                      ),
+
+                      const SizedBox(height: 90),
+
+                      PrimaryButton(
+                        text: AppStrings.send_link,
+                        onPressed: () {
+                          if (_formKey.currentState!.validate()) {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => const Navigation(),
+                              ),
+                            );
+                          } else {
+                            print("Email invalide");
+                          }
+                        },
+                      ),
+                    ],
                   ),
                 ),
               ],

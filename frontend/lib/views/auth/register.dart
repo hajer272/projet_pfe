@@ -1,5 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:projet_pfe/core/constants/app_Strings.dart';
+import 'package:projet_pfe/widgets/buttons/Primary_button.dart';
 
 import 'package:projet_pfe/widgets/cards/role_card.dart';
 import 'package:projet_pfe/core/utils/validators.dart';
@@ -38,10 +40,12 @@ class _RegisterState extends State<Register> {
           child: Column(
             children: [
               const SizedBox(height: 90),
+
               const Text(
                 "Sign Up",
                 style: TextStyle(fontSize: 25, fontWeight: FontWeight.bold),
               ),
+
               const SizedBox(height: 30),
 
               // Roles
@@ -69,85 +73,142 @@ class _RegisterState extends State<Register> {
                   ),
                 ],
               ),
+
               const SizedBox(height: 20),
 
-              // Name
-              Customtextfield(
-                hintText: "Name",
-                controller: nameController,
-                icon: Icons.person,
-                validator: (value) =>
-                    value == null || value.isEmpty ? "Name is required" : null,
-              ),
-              const SizedBox(height: 16),
-
-              // First Name
-              Customtextfield(
-                hintText: "First Name",
-                controller: firstNameController,
-                icon: Icons.person_outline,
-                validator: (value) => value == null || value.isEmpty
-                    ? "First Name is required"
-                    : null,
-              ),
-              const SizedBox(height: 16),
-
-              // Email
-              Customtextfield(
-                hintText: "Email",
-                controller: emailController,
-                icon: Icons.email,
-                validator: Validators.validateEmail,
-              ),
-              const SizedBox(height: 16),
-
-              // Password
-              Customtextfield(
-                hintText: "Password",
-                controller: passwordController,
-                icon: Icons.lock,
-                isPassword: true,
-                validator: Validators.validatePassword,
-              ),
-              const SizedBox(height: 16),
-
-              // Confirm Password
-              Customtextfield(
-                hintText: "Confirm Password",
-                controller: confirmPasswordController,
-                icon: Icons.lock_outline,
-                isPassword: true,
-                validator: (value) => Validators.validateConfirmPassword(
-                    value, passwordController.text),
-              ),
-              const SizedBox(height: 30),
-
-              // Sign Up Button
-              SizedBox(
-                width: double.infinity,
-                child: CupertinoButton(
-                  color: AppColors.primary_color,
-                  borderRadius: BorderRadius.circular(17),
-                  child: const Text(
-                    "Sign Up",
-                    style: TextStyle(color: Colors.white, fontSize: 18),
-                  ),
-                  onPressed: () {
-                    if (_formKey.currentState!.validate()) {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => const Navigation(),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 25),
+                child: Column(
+                  children: [
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        "Name",
+                        style: TextStyle(
+                          color: AppColors.Textprimary_color,
+                          fontSize: 19,
                         ),
-                      );
-                    }
-                  },
+                      ),
+                    ),
+
+                    Customtextfield(
+                      hintText: "Name",
+                      controller: nameController,
+                      icon: Icons.person,
+                      validator: (value) =>
+                          value == null || value.isEmpty
+                              ? "Name is required"
+                              : null,
+                    ),
+
+                    const SizedBox(height: 16),
+
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        "First Name",
+                        style: TextStyle(
+                          color: AppColors.Textprimary_color,
+                          fontSize: 19,
+                        ),
+                      ),
+                    ),
+
+                    Customtextfield(
+                      hintText: "First Name",
+                      controller: firstNameController,
+                      icon: Icons.person_outline,
+                      validator: (value) => value == null || value.isEmpty
+                          ? "First Name is required"
+                          : null,
+                    ),
+
+                    const SizedBox(height: 16),
+
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        "Email",
+                        style: TextStyle(
+                          color: AppColors.Textprimary_color,
+                          fontSize: 19,
+                        ),
+                      ),
+                    ),
+
+                    Customtextfield(
+                      hintText: "Email",
+                      controller: emailController,
+                      icon: Icons.email,
+                      validator: Validators.validateEmail,
+                    ),
+
+                    const SizedBox(height: 16),
+
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        "Password",
+                        style: TextStyle(
+                          color: AppColors.Textprimary_color,
+                          fontSize: 19,
+                        ),
+                      ),
+                    ),
+
+                    Customtextfield(
+                      hintText: "Password",
+                      controller: passwordController,
+                      icon: Icons.lock,
+                      isPassword: true,
+                      validator: Validators.validatePassword,
+                    ),
+
+                    const SizedBox(height: 16),
+
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        "Confirm Password",
+                        style: TextStyle(
+                          color: AppColors.Textprimary_color,
+                          fontSize: 19,
+                        ),
+                      ),
+                    ),
+
+                    Customtextfield(
+                      hintText: "Confirm Password",
+                      controller: confirmPasswordController,
+                      icon: Icons.lock_outline,
+                      isPassword: true,
+                      validator: (value) =>
+                          Validators.validateConfirmPassword(
+                              value, passwordController.text),
+                    ),
+                  ],
                 ),
               ),
 
+              const SizedBox(height: 30),
+
+              // ✅ BOUTON CORRIGÉ
+              PrimaryButton(
+                text: AppStrings.sign_up,
+                onPressed: () {
+                  if (_formKey.currentState!.validate()) {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const Navigation(),
+                      ),
+                    );
+                  }
+                },
+              ),
+
               const SizedBox(height: 20),
 
-              // Already have account
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [

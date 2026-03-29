@@ -28,20 +28,44 @@ class _LoginState extends State<Login> {
           child: Column(
           children: [
             SizedBox(height: 90,),
-            Text("Login",
+            Text("Welcome",
             style: TextStyle(
                     fontSize: 25,
                     fontWeight: FontWeight.bold,
                     color: AppColors.Textprimary_color,)),
             SizedBox(height: 50,),
+            Padding(
+              padding: const EdgeInsets.only(left: 25,right: 25),
+              child:Column(
+                children: [
+                    Align(
+                        alignment: Alignment.centerLeft,
+                      
+                      child: Text("Email",
+                      style: TextStyle(
+                        color: AppColors.Textprimary_color,
+                        fontSize: 19
+                      ),),
+                      ),
+                  
+          
             Customtextfield(
-              hintText: "Email",
+              hintText: "enter your email",
                controller: emailController,
                 icon: Icons.email,
                 validator: Validators.validateEmail),
             SizedBox(height: 30,),
+              Align(
+                        alignment: Alignment.centerLeft,
+                      
+                      child: Text("Password",
+                      style: TextStyle(
+                        color: AppColors.Textprimary_color,
+                        fontSize: 19
+                      ),),
+                      ),
             Customtextfield(
-              hintText: "Password",
+              hintText: "enter your password",
               controller: passwordController,
               icon: Icons.lock,
               isPassword: true,
@@ -62,9 +86,11 @@ class _LoginState extends State<Login> {
                }),
                 SizedBox(height: 30,),
               SignUpRow()
+                ],
+              ),),
           ],
-        )
+        ),
       ),
-    ));
+    ),);
   }
 }

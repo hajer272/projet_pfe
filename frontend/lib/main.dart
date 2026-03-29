@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:projet_pfe/admin/dashboard_screen.dart';
 import 'package:projet_pfe/core/theme/app_theme.dart';
 import 'package:projet_pfe/views/auth/login.dart';
 import 'package:projet_pfe/views/splash/splash_screen.dart';
@@ -17,7 +16,7 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme(),//appliquer le thème de l'application
-      home: DashboardScreen(),
+      home: SplashScreen(),
     );
   }
 }

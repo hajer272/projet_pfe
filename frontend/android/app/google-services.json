@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "760926312425",
+    "project_id": "health-app-ef8e7",
+    "storage_bucket": "health-app-ef8e7.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:760926312425:android:fc174432657e6e1084dd78",
+        "android_client_info": {
+          "package_name": "com.example.projet_pfe"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAaQCZiCZk_tV2ta5TrhwigezSLjFyB_V4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

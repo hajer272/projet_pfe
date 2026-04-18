@@ -1,0 +1,33 @@
+{
+  "kind": "collectionType",
+  "collectionName": "dossier_medicals",
+  "info": {
+    "singularName": "dossier-medical",
+    "pluralName": "dossier-medicals",
+    "displayName": "dossier-medical"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "historique": {
+      "type": "text"
+    },
+    "allergies": {
+      "type": "text"
+    },
+    "patient": {
+      "type": "relation",
+      "relation": "oneToOne",
+      "target": "api::patient.patient",
+      "inversedBy": "dossier_medical"
+    },
+    "consultation": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::consultation.consultation",
+      "mappedBy": "dossier_medical"
+    }
+  }
+}

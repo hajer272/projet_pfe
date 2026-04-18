@@ -1,0 +1,38 @@
+{
+  "kind": "collectionType",
+  "collectionName": "factures",
+  "info": {
+    "singularName": "facture",
+    "pluralName": "factures",
+    "displayName": "facture"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "montant": {
+      "type": "decimal"
+    },
+    "statut": {
+      "type": "enumeration",
+      "enum": [
+        "EN_ATTENTE",
+        "PAYE",
+        "ECHOUE"
+      ]
+    },
+    "patient": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::patient.patient",
+      "inversedBy": "facture"
+    },
+    "paiement": {
+      "type": "relation",
+      "relation": "oneToOne",
+      "target": "api::paiement.paiement",
+      "inversedBy": "facture"
+    }
+  }
+}

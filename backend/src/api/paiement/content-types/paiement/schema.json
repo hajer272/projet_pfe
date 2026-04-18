@@ -1,0 +1,32 @@
+{
+  "kind": "collectionType",
+  "collectionName": "paiements",
+  "info": {
+    "singularName": "paiement",
+    "pluralName": "paiements",
+    "displayName": "paiement"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "montant": {
+      "type": "decimal"
+    },
+    "methode": {
+      "type": "enumeration",
+      "enum": [
+        "ESPECES",
+        "CARTE",
+        "VIREMENT"
+      ]
+    },
+    "facture": {
+      "type": "relation",
+      "relation": "oneToOne",
+      "target": "api::facture.facture",
+      "mappedBy": "paiement"
+    }
+  }
+}

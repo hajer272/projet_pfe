@@ -1,0 +1,37 @@
+{
+  "kind": "collectionType",
+  "collectionName": "time_slots",
+  "info": {
+    "singularName": "time-slot",
+    "pluralName": "time-slots",
+    "displayName": "TimeSlot"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "dayplan": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::dayplan.dayplan",
+      "inversedBy": "time_slots"
+    },
+    "startTime": {
+      "type": "time"
+    },
+    "endTime": {
+      "type": "time"
+    },
+    "isActive": {
+      "type": "boolean",
+      "default": true
+    },
+    "rendez_vous": {
+      "type": "relation",
+      "relation": "oneToOne",
+      "target": "api::appointment.appointment",
+      "inversedBy": "time_slot"
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "kind": "collectionType",
+  "collectionName": "ordonnances",
+  "info": {
+    "singularName": "ordonnance",
+    "pluralName": "ordonnances",
+    "displayName": "ordonnance"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "dateEmission": {
+      "type": "date"
+    },
+    "medicaments": {
+      "type": "text"
+    },
+    "consultation": {
+      "type": "relation",
+      "relation": "oneToOne",
+      "target": "api::consultation.consultation",
+      "mappedBy": "ordonnance"
+    }
+  }
+}

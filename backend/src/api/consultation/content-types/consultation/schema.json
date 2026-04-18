@@ -1,0 +1,39 @@
+{
+  "kind": "collectionType",
+  "collectionName": "consultations",
+  "info": {
+    "singularName": "consultation",
+    "pluralName": "consultations",
+    "displayName": "consultation"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "date": {
+      "type": "date"
+    },
+    "diagnostic": {
+      "type": "text"
+    },
+    "rendez_vous": {
+      "type": "relation",
+      "relation": "oneToOne",
+      "target": "api::appointment.appointment",
+      "mappedBy": "consultation"
+    },
+    "dossier_medical": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::dossier-medical.dossier-medical",
+      "inversedBy": "consultation"
+    },
+    "ordonnance": {
+      "type": "relation",
+      "relation": "oneToOne",
+      "target": "api::ordonnance.ordonnance",
+      "inversedBy": "consultation"
+    }
+  }
+}

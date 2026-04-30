@@ -1,3 +1,4 @@
+
 const jwt = require("jsonwebtoken");
 const JWT_SECRET = process.env.JWT_SECRET || "secret";
 const crypto = require("crypto");
@@ -6,9 +7,10 @@ module.exports = {
   async registerUser(data) {
     const { username, email, password, address, phone } = data;
 
+    const emailLower = email.toLowerCase();
     const existing = await strapi.db
       .query("plugin::users-permissions.user")
-      .findOne({ where: { email } });
+      .findOne({ where: { email: emailLower } });
 
     if (existing) {
       throw new Error("Email déjà existant");
@@ -23,14 +25,14 @@ module.exports = {
       .service("user")
       .add({
         username,
-        email,
+        email: emailLower,
         password,
         role: role.id,
         user_role: "patient",
       });
 
     console.log("user created:", user.id);
-//enregistrement dans les deux tables : user et patient
+    //enregistrement dans les deux tables : user et patient
     try {
       const profile = await strapi.entityService.create(//profile hya table patient
         "api::patient.patient",
@@ -46,7 +48,7 @@ module.exports = {
       console.log("Profile created for user:", profile);
     } catch (err) {
       console.error("failed to create:", err.message);
-      
+
     }
 
     return user;
@@ -54,9 +56,10 @@ module.exports = {
 
   // --- Connexion ---
   async loginUser({ email, password }) {
+    const emailLower = email.toLowerCase();
     const user = await strapi.db
       .query("plugin::users-permissions.user")
-      .findOne({ where: { email } });
+      .findOne({ where: { email: emailLower } });
 
     if (!user) {
       throw new Error("Utilisateur non trouvé");
@@ -126,9 +129,10 @@ module.exports = {
   async forgotPassword(email) {
     const { sendEmail } = require("../../../utils/email");
 
+    const emailLower = email.toLowerCase();
     const user = await strapi.db
       .query("plugin::users-permissions.user")
-      .findOne({ where: { email } });
+      .findOne({ where: { email: emailLower } });
 
     if (!user) throw new Error("Utilisateur non trouvé");
 
@@ -139,7 +143,7 @@ module.exports = {
       data: { resetPasswordToken: token },
     });
 
-    const resetLink = `https://ton-frontend.com/reset-password?token=${token}`;
+    const resetLink = `${process.env.FRONTEND_URL}/?token=${token}`;
 
     try {
       await sendEmail(
@@ -161,26 +165,35 @@ module.exports = {
       .query("plugin::users-permissions.user")
       .findOne({
         where: { id: userId },
-        populate: ["role"],//relation entre les tables user et role pour récupérer le rôle de l'utilisateur
+        populate: ["role"],
       });
 
     if (!user) throw new Error("Utilisateur non trouvé");
 
-    const profile = await strapi.db
-      .query("api::patient.patient")
-      .findOne({
-        where: { user: { id: userId } },//user hya relation
-        populate: ["user"],
-      });
+    let profile = null;
+    if (user.user_role === "doctor") {
+      profile = await strapi.db
+        .query("api::doctor.doctor")
+        .findOne({
+          where: { user: { id: userId } },
+        });
+    } else {
+      profile = await strapi.db
+        .query("api::patient.patient")
+        .findOne({
+          where: { user: { id: userId } },
+          populate: ["user"],
+        });
+    }
 
     return { user, profile };
   },
 
   // --- Update profile ---
- async updateProfile(userId, { email, username, address, phone }) {
-  const user = await strapi.db
-    .query("plugin::users-permissions.user")
-    .findOne({ where: { id: userId } });
+  async updateProfile(userId, { email, username, address, phone }) {
+    const user = await strapi.db
+      .query("plugin::users-permissions.user")
+      .findOne({ where: { id: userId } });
     if (!user) throw new Error("Utilisateur non trouvé");
     let updateUser = null;
     if (email && email !== user.email) {
@@ -188,32 +201,32 @@ module.exports = {
         .query("plugin::users-permissions.user")
         .findOne({ where: { email } });
       if (existing) throw new Error("Email déjà utilisé");
-      
+
       const updateUser = await strapi.db.query("plugin::users-permissions.user").update({
         where: { id: userId },
         data: { email: email || user.email, username: username || user.username },
       });
     }
 
-  // Récupère le profile patient
-  const profile = await strapi.db
-    .query("api::patient.patient")
-    .findOne({ where: { user: userId } });
-
-  let updatePatient = null;
-
-  if (profile) {
-    updatePatient = await strapi.db
+    // Récupère le profile patient
+    const profile = await strapi.db
       .query("api::patient.patient")
-      .update({
-        where: { id: profile.id },
-        data: {
-          address: address ?? profile.address,
-          phone: phone ?? profile.phone,
-        },
-      });
-  }
+      .findOne({ where: { user: userId } });
 
-  return { updateUser, updatePatient };
-}
+    let updatePatient = null;
+
+    if (profile) {
+      updatePatient = await strapi.db
+        .query("api::patient.patient")
+        .update({
+          where: { id: profile.id },
+          data: {
+            address: address ?? profile.address,
+            phone: phone ?? profile.phone,
+          },
+        });
+    }
+
+    return { updateUser, updatePatient };
+  }
 };

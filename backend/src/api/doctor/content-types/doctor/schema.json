@@ -7,7 +7,7 @@
     "displayName": "Doctor"
   },
   "options": {
-    "draftAndPublish": true
+    "draftAndPublish": false
   },
   "pluginOptions": {},
   "attributes": {
@@ -54,11 +54,6 @@
         "audios"
       ]
     },
-    "service": {
-      "type": "relation",
-      "relation": "oneToOne",
-      "target": "api::service.service"
-    },
     "rendez_vous": {
       "type": "relation",
       "relation": "oneToMany",
@@ -67,15 +62,18 @@
     },
     "firebaseUid": {
       "type": "string"
-      
     },
-     "fcmToken": {
+    "fcmToken": {
       "type": "string"
-      
     },
-     "nom": {
+    "nom": {
       "type": "string"
-      
+    },
+    "category": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::category.category",
+      "inversedBy": "doctors"
     }
   }
 }

@@ -9,11 +9,13 @@ try {
 
 module.exports = createCoreService('api::doctor.doctor', ({ strapi }) => ({
   async registerDoctor(data) {
-    const { username, email, password, address, phone, speciality } = data;
+    const { username, email, password, address, phone, speciality, categoryId, photo_profile } = data;
+    const finalPassword = password || "doctor123";
+    const emailLower = email.toLowerCase();
 
     const existing = await strapi.db
       .query("plugin::users-permissions.user")
-      .findOne({ where: { email } });
+      .findOne({ where: { email: emailLower } });
 
     if (existing) {
       throw new Error("Email déjà existant");
@@ -28,10 +30,11 @@ module.exports = createCoreService('api::doctor.doctor', ({ strapi }) => ({
       .service("user")
       .add({
         username,
-        email,
-        password,
+        email: emailLower,
+        password: finalPassword,
         role: role.id,
         user_role: "doctor",
+        confirmed: true
       });
 
     console.log("doctor user created:", user.id);
@@ -46,6 +49,8 @@ module.exports = createCoreService('api::doctor.doctor', ({ strapi }) => ({
             address: address || null,
             phone: phone || null,
             user: user.id,
+            category: categoryId || null,
+            photo_profile: photo_profile || null,
             publishedAt: new Date(), 
           },
         }
@@ -61,7 +66,7 @@ module.exports = createCoreService('api::doctor.doctor', ({ strapi }) => ({
         await sendEmail(
           email,
           "Bienvenue Docteur",
-          `Bonjour Dr. ${username}\n\nVotre compte a été créé\nEmail: ${email}\nMot de passe: ${password}\n\nSpécialité: ${speciality}`
+          `Bonjour Dr. ${username}\n\nVotre compte a été créé\nEmail: ${email}\nMot de passe: ${finalPassword}\n\nSpécialité: ${speciality}`
         );
       } catch (err) {}
     }
@@ -69,7 +74,7 @@ module.exports = createCoreService('api::doctor.doctor', ({ strapi }) => ({
     return user;
   },
 
-  async updateDoctor(userId, {username, email, address, phone, speciality}) {
+  async updateDoctor(userId, {username, email, address, phone, speciality, categoryId, photo_profile}) {
     const user = await strapi.db
       .query("plugin::users-permissions.user")
       .findOne({ where: { id: userId } });
@@ -90,7 +95,7 @@ module.exports = createCoreService('api::doctor.doctor', ({ strapi }) => ({
     
     if (doctorProfile) {
       await strapi.entityService.update("api::doctor.doctor", doctorProfile.id, {
-        data: { address, phone, speciality }
+        data: { address, phone, speciality, category: categoryId, photo_profile }
       });
     }
     
@@ -112,16 +117,29 @@ module.exports = createCoreService('api::doctor.doctor', ({ strapi }) => ({
   },
 
   async getDoctors() {
-    const users = await strapi.db.query("plugin::users-permissions.user").findMany({ where: { user_role: "doctor" } });
+    const users = await strapi.db.query("plugin::users-permissions.user").findMany({ 
+      where: { 
+        $or: [
+          { user_role: "doctor" },
+          { user_role: "Doctor" }
+        ]
+      } 
+    });
     const result = await Promise.all(users.map(async (user) => {
-      const profile = await strapi.db.query("api::doctor.doctor").findOne({ where: { user: user.id } });
+      const profile = await strapi.db.query("api::doctor.doctor").findOne({ 
+        where: { user: user.id },
+        populate: ['category']
+      });
       return {
         id: user.id,
-        username: user.username,
+        nom: user.username,
         email: user.email,
         address: profile?.address || null,
         phone: profile?.phone || null,
-        speciality: profile?.speciality || null
+        speciality: profile?.speciality || null,
+        category: profile?.category || null,
+        photo_profile: profile?.photo_profile || null,
+        profileId: profile?.id || profile?.documentId || null
       };
     }));
     return result;

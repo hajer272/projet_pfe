@@ -4,36 +4,81 @@ module.exports = {
       method: 'POST',
       path: '/appointments',
       handler: 'appointment.create',
-      config: {
-        auth: false, // Public pour faciliter les tests du patient
-        policies: ['global::authMiddleware', 'global::isPatient']
+      config: { 
+        auth: false,
+        policies: ['global::authMiddleware'],
       },
     },
     {
       method: 'PUT',
       path: '/appointment/:id',
-      handler: 'appointment.create',
-      config: {
-        auth: false, // Normalement sécurisé avec global::isReceptionist
-        policies: ['global::authMiddleware']
+      handler: 'appointment.update',
+      config: { 
+        auth: false,
+        policies: ['global::authMiddleware'],
+      },
+    },
+    {
+      method: 'PUT',
+      path: '/appointment/:id/confirm',
+      handler: 'appointment.confirm',
+      config: { 
+        auth: false,
+        policies: ['global::authMiddleware', 'global::isReceptionist'],
       },
     },
     {
       method: 'PUT',
       path: '/appointment/:id/cancel',
       handler: 'appointment.cancel',
-      config: {
-        auth: false, // Public pour tester le clic patient
-        policies: ['global::authMiddleware']
+      config: { 
+        auth: false,
+        policies: ['global::authMiddleware'],
       },
     },
-     {
+    {
+      method: 'PUT',
+      path: '/appointment/:id/activate',
+      handler: 'appointment.activate',
+      config: { 
+        auth: false,
+        policies: ['global::authMiddleware', 'global::isDoctor'],
+      },
+    },
+    {
+      method: 'GET',
+      path: '/appointments',
+      handler: 'appointment.find',
+      config: { 
+        auth: false,
+        policies: ['global::authMiddleware'],
+      },
+    },
+    {
+      method: 'GET',
+      path: '/appointments/:id',
+      handler: 'appointment.findOne',
+      config: { 
+        auth: false,
+        policies: ['global::authMiddleware'],
+      },
+    },
+    {
       method: 'GET',
       path: '/appointment/my',
       handler: 'appointment.myAppointments',
-      config: {
-        auth: false, // Public pour tester le clic patient
-        policies: ['global::authMiddleware']
+      config: { 
+        auth: false,
+        policies: ['global::authMiddleware'],
+      },
+    },
+    {
+      method: 'GET',
+      path: '/appointment/doctor/my',
+      handler: 'appointment.doctorAppointments',
+      config: { 
+        auth: false,
+        policies: ['global::authMiddleware'],
       },
     }
   ],

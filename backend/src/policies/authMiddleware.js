@@ -24,33 +24,37 @@ if (!authHeader) {//si aucun en-tête Authorization n'est présent, on renvoie u
   }
 
   try {
-    const decoded = jwt.verify(token, JWT_SECRET);//jwt.verify(token, JWT_SECRET) vérifie la validité du token JWT en utilisant la clé secrète JWT_SECRET,
-    //  et retourne les données décodées du token si celui-ci est valide, ou lance une erreur si le token est invalide ou expiré
-    const userId = typeof decoded === 'object' && decoded !== null ? decoded.id : null;//on vérifie que decoded est un objet et qu'il contient une propriété id,
-    //  sinon on considère que le token est invalide
+    const decoded = jwt.verify(token, JWT_SECRET);
+    const userId = typeof decoded === 'object' && decoded !== null ? decoded.id : null;
 
-    if (!userId) {//si le token est valide mais ne contient pas d'id utilisateur, on renvoie une réponse non autorisée
-      console.log("Middleware JWT : id utilisateur manquant dans token");//si le token est valide mais ne contient pas d'id utilisateur,
-      //  on renvoie une réponse non autorisée
+    console.log("Middleware JWT - Decoded userId:", userId);
+
+    if (!userId) {
+      console.log("Middleware JWT : id utilisateur manquant dans token");
       ctx.status = 401;
-      ctx.body = { message: "Token invalid" };//ctx.body = { message: "Token invalid" } envoie une réponse JSON au client
-      //  avec un message d'erreur indiquant que le token est invalide
+      ctx.body = { message: "Token invalid" };
       return;
     }
 
-    const user = await strapi.db.query("plugin::users-permissions.user").findOne({ where: { id: userId } });//strapi.db.query("plugin::users-permissions.user")
-    // .findOne({ where: { id: userId } }) effectue une requête à la base de données pour trouver un utilisateur avec l'id correspondant à celui extrait du token JWT,
-    //  en utilisant le système de requêtes de Strapi pour accéder à la table des utilisateurs gérée par le plugin users-permissions
+    const user = await strapi.db.query("plugin::users-permissions.user").findOne({ 
+      where: { 
+        $or: [
+          { id: userId },
+          { documentId: userId }
+        ]
+      } 
+    });
+
     if (!user) {
-  
-      return false;//si aucun utilisateur n'est trouvé avec l'id extrait du token, on considère que le token est invalide et on renvoie une réponse non autorisée
+      console.log("Middleware JWT : Utilisateur non trouvé dans la DB pour ID:", userId);
+      return false;
     }
 
-    console.log("USER FROM DB:",user);
-    // on considère que l'authentification est réussie, on peut stocker les informations de l'utilisateur dans ctx.state
-    // .user pour les utiliser dans les routes protégées
+    console.log("USER FROM DB found:", user.username, "Role:", user.user_role);
+    
     ctx.state.user ={
       id: user.id,
+      documentId: user.documentId,
       username: user.username,
       email: user.email,
       user_role: user.user_role,
@@ -59,6 +63,5 @@ if (!authHeader) {//si aucun en-tête Authorization n'est présent, on renvoie u
   }catch(err){
     console.log("JWT ERROR:", err.message);
     return false;
-  
   }
 };

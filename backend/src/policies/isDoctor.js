@@ -1,7 +1,8 @@
 module.exports = async (ctx, next) => {
     const user = ctx.state.user;
+    const allowedRoles = ['doctor', 'Doctor', 'admin', 'Admin'];
     
-    if (!user || (user.user_role !== 'doctor' && user.user_role !== 'Doctor')) {
+    if (!user || !allowedRoles.includes(user.user_role)) {
         const msg = "Action refusée: vous n'êtes pas un docteur";
         console.log(msg);
         ctx.status = 403;

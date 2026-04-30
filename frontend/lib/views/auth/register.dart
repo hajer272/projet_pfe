@@ -1,12 +1,16 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:projet_pfe/core/constants/app_Strings.dart';
+import 'package:projet_pfe/services/auth/auth_service.dart';
 import 'package:projet_pfe/widgets/buttons/Primary_button.dart';
 import 'package:projet_pfe/core/utils/validators.dart';
 import 'package:projet_pfe/core/constants/app_colors.dart';
 import 'package:projet_pfe/views/auth/login.dart';
 import 'package:projet_pfe/views/navigation/navigation.dart';
 import 'package:projet_pfe/widgets/input/customTextfield.dart';
+import 'package:projet_pfe/models/User/user.dart';
+import 'package:projet_pfe/models/Patient/patient.dart';
+import 'package:dio/dio.dart'; // Import pour DioException
 
 class Register extends StatefulWidget {
   const Register({super.key});
@@ -22,10 +26,96 @@ class _RegisterState extends State<Register> {
   final TextEditingController firstNameController = TextEditingController();
   final TextEditingController emailController = TextEditingController();
   final TextEditingController passwordController = TextEditingController();
-  final TextEditingController confirmPasswordController =
-      TextEditingController();
+  final TextEditingController confirmPasswordController =TextEditingController();
 
-  String selectedRole = 'patient';
+  bool _isLoading = false;
+  String? errorMessage;
+  final AuthService _authService = AuthService();
+
+  @override
+  void dispose(){
+    emailController.dispose();
+    passwordController.dispose();
+    confirmPasswordController.dispose();
+    nameController.dispose();
+    firstNameController.dispose();
+    super.dispose();
+  }
+
+  void register() async {
+    if (!_formKey.currentState!.validate()) return;
+
+    if (passwordController.text != confirmPasswordController.text) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Les mots de passe ne correspondent pas')),
+      );
+      return;
+    }
+
+    setState(() {
+      _isLoading = true;
+      errorMessage = null;
+    });
+
+    try {
+      final String email = emailController.text.trim().toLowerCase();
+      final String password = passwordController.text.trim();
+      // On remplace les espaces par des underscores pour le username (Strapi peut rejeter les espaces)
+      final String username = "${firstNameController.text.trim()}_${nameController.text.trim()}".replaceAll(' ', '_');
+
+      print("DEBUG: Registration attempt for $email as $username");
+      
+      // 1. Inscription
+      await _authService.register(
+        username: username,
+        email: email,
+        password: password,
+      );
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Compte créé avec succès ! Connectez-vous.'),
+            backgroundColor: AppColors.primary_color,
+          ),
+        );
+
+        // 2. Navigation vers la page Login
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (_) => const Login(),
+          ),
+        );
+      }
+    } catch (e) {
+      String message = "Erreur lors de l'inscription";
+      
+      if (e is DioException) {
+        print("DEBUG: Dio Error Response: ${e.response?.data}");
+        if (e.response != null && e.response!.data is Map) {
+          // Strapi renvoie souvent l'erreur dans 'message' ou 'error'
+          message = e.response!.data['message'] ?? 
+                    (e.response!.data['error'] != null ? e.response!.data['error']['message'] : null) ?? 
+                    e.toString();
+        }
+      } else {
+        message = e.toString();
+      }
+
+      setState(() {
+        errorMessage = message;
+      });
+      
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(message)),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -161,20 +251,13 @@ class _RegisterState extends State<Register> {
 
               const SizedBox(height: 30),
 
-              // ✅ BOUTON CORRIGÉ
-              PrimaryButton(
-                text: AppStrings.sign_up,
-                onPressed: () {
-                  if (_formKey.currentState!.validate()) {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => const Navigation(),
-                      ),
-                    );
-                  }
-                },
-              ),
+              
+              _isLoading
+                  ? const CircularProgressIndicator()
+                  : PrimaryButton(
+                      text: AppStrings.sign_up,
+                      onPressed: register,
+                    ),
 
               const SizedBox(height: 20),
 

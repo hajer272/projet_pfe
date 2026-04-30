@@ -37,6 +37,30 @@ module.exports = createCoreController('api::patient.patient', ({ strapi }) => ({
     }
   },
   
+  async me(ctx) {
+    try {
+      const user = ctx.state.user;
+      if (!user) {
+        ctx.status = 401;
+        return ctx.body = { message: "Non authentifié" };
+      }
+
+      const patient = await strapi.db.query('api::patient.patient').findOne({
+        where: { user: user.id }
+      });
+
+      if (!patient) {
+        ctx.status = 404;
+        return ctx.body = { message: "Profil patient introuvable" };
+      }
+
+      return ctx.send({ data: [patient] }); // On renvoie une liste pour rester compatible avec le code frontend existant
+    } catch (err) {
+      console.error("Erreur patient.me", err.message);
+      ctx.badRequest(err.message);
+    }
+  },
+  
   async getAllPatients(ctx) {
     try {
       const result = await strapi.service('api::patient.patient').getPatients();

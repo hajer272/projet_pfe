@@ -40,7 +40,9 @@
         "CONFIRMED",
         "REASSIGNED",
         "CANCELLED",
-        "EXPIRED"
+        "EXPIRED",
+        "ACTIVATED",
+        "COMPLETED"
       ]
     },
     "expiresAt": {
@@ -88,12 +90,6 @@
       "allowedTypes": [
         "files"
       ]
-    },
-    "consultation": {
-      "type": "relation",
-      "relation": "oneToOne",
-      "target": "api::consultation.consultation",
-      "inversedBy": "rendez_vous"
     },
     "time_slot": {
       "type": "relation",

@@ -22,12 +22,6 @@
       "relation": "oneToOne",
       "target": "api::patient.patient",
       "inversedBy": "dossier_medical"
-    },
-    "consultation": {
-      "type": "relation",
-      "relation": "oneToMany",
-      "target": "api::consultation.consultation",
-      "mappedBy": "dossier_medical"
     }
   }
 }

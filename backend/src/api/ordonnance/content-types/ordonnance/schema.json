@@ -16,12 +16,6 @@
     },
     "medicaments": {
       "type": "text"
-    },
-    "consultation": {
-      "type": "relation",
-      "relation": "oneToOne",
-      "target": "api::consultation.consultation",
-      "mappedBy": "ordonnance"
     }
   }
 }

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'item.dart'; // ton NavItem
+import 'item.dart'; 
 
 class CustomBottom extends StatelessWidget {
   final int selectedIndex;
@@ -37,22 +37,28 @@ class CustomBottom extends StatelessWidget {
             onTap: () => onTap(0),
           ),
           Item(
-            icon: Icons.favorite,
-            label: "Favorite",
+            icon: Icons.smart_toy,
+            label: "Assistant ia",
             isSelected: selectedIndex == 1,
             onTap: () => onTap(1),
           ),
           Item(
             icon: Icons.calendar_month,
-            label: "Reservation",
+            label: "Rdv",
             isSelected: selectedIndex == 2,
             onTap: () => onTap(2),
           ),
           Item(
-            icon: Icons.person,
-            label: "Profile",
+            icon: Icons.chat,
+            label: "Chat",
             isSelected: selectedIndex == 3,
             onTap: () => onTap(3),
+          ),
+          Item(
+            icon: Icons.person,
+            label: "Profil",
+            isSelected: selectedIndex == 4,
+            onTap: () => onTap(4),
           ),
         ],
       ),

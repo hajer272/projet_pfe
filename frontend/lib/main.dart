@@ -2,8 +2,21 @@ import 'package:flutter/material.dart';
 import 'package:projet_pfe/core/theme/app_theme.dart';
 import 'package:projet_pfe/views/auth/login.dart';
 import 'package:projet_pfe/views/splash/splash_screen.dart';
+import 'firebase_options.dart';
 
-void main() {
+
+import 'package:firebase_core/firebase_core.dart';
+
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  try {
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
+    print("✅ Firebase initialisé avec succès");
+  } catch (e) {
+    print("⚠️ Erreur d'initialisation Firebase (Normal sur Web sans options) : $e");
+  }
   runApp(const MyApp());
 }
 

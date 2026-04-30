@@ -28,6 +28,15 @@ module.exports = {
     },
     {
       method: 'GET',
+      path: '/patients/me',
+      handler: 'patient.me',
+      config: {
+        auth: false,
+        policies: ['global::authMiddleware'],
+      },
+    },
+    {
+      method: 'GET',
       path: '/patient/all',
       handler: 'patient.getAllPatients',
       config: {

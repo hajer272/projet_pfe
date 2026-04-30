@@ -46,7 +46,8 @@ module.exports = {
   path: '/auth/me',
   handler: 'auth.getMe',
   config: {
-    auth: { scope: [] } // JWT requis
+    auth: false,
+    policies: ['global::authMiddleware']
   }
 },
 {

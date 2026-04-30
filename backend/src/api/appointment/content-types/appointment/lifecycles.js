@@ -1,6 +1,6 @@
 const firebaseService = require('../../../../firebase/firebase.service');
 
-console.log("🚀 [STRAPI] Fichier lifecycles.js pour APPOINTMENTS détecté et chargé !");
+console.log(" [STRAPI] Fichier lifecycles.js pour APPOINTMENTS détecté et chargé !");
 
 module.exports = {
   async afterCreate({ result }) {

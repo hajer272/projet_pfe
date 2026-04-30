@@ -467,6 +467,122 @@ export interface AdminUser extends Struct.CollectionTypeSchema {
   };
 }
 
+export interface ApiAdministratorAdministrator
+  extends Struct.CollectionTypeSchema {
+  collectionName: 'administrators';
+  info: {
+    displayName: 'Administrator';
+    pluralName: 'administrators';
+    singularName: 'administrator';
+  };
+  options: {
+    draftAndPublish: true;
+  };
+  attributes: {
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    department: Schema.Attribute.String;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::administrator.administrator'
+    > &
+      Schema.Attribute.Private;
+    publishedAt: Schema.Attribute.DateTime;
+    status: Schema.Attribute.Enumeration<['Active', 'Inactive']> &
+      Schema.Attribute.DefaultTo<'Active'>;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    user: Schema.Attribute.Relation<
+      'oneToOne',
+      'plugin::users-permissions.user'
+    >;
+  };
+}
+
+export interface ApiAiConversationAiConversation
+  extends Struct.CollectionTypeSchema {
+  collectionName: 'ai_conversations';
+  info: {
+    displayName: 'AI Conversation';
+    pluralName: 'ai-conversations';
+    singularName: 'ai-conversation';
+  };
+  options: {
+    draftAndPublish: false;
+  };
+  attributes: {
+    ai_session: Schema.Attribute.Relation<
+      'manyToOne',
+      'api::ai-session.ai-session'
+    >;
+    answer: Schema.Attribute.Text & Schema.Attribute.Required;
+    contextType: Schema.Attribute.String & Schema.Attribute.DefaultTo<'none'>;
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::ai-conversation.ai-conversation'
+    > &
+      Schema.Attribute.Private;
+    model: Schema.Attribute.String;
+    publishedAt: Schema.Attribute.DateTime;
+    question: Schema.Attribute.Text & Schema.Attribute.Required;
+    sessionId: Schema.Attribute.String & Schema.Attribute.Required;
+    tokensUsed: Schema.Attribute.Integer;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    usedDatabaseContext: Schema.Attribute.Boolean &
+      Schema.Attribute.DefaultTo<false>;
+    user: Schema.Attribute.Relation<
+      'manyToOne',
+      'plugin::users-permissions.user'
+    >;
+  };
+}
+
+export interface ApiAiSessionAiSession extends Struct.CollectionTypeSchema {
+  collectionName: 'ai_sessions';
+  info: {
+    displayName: 'ai_session';
+    pluralName: 'ai-sessions';
+    singularName: 'ai-session';
+  };
+  options: {
+    draftAndPublish: true;
+  };
+  attributes: {
+    ai_conversations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::ai-conversation.ai-conversation'
+    >;
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::ai-session.ai-session'
+    > &
+      Schema.Attribute.Private;
+    publishedAt: Schema.Attribute.DateTime;
+    sessionId: Schema.Attribute.String;
+    title: Schema.Attribute.String;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    user: Schema.Attribute.Relation<
+      'manyToOne',
+      'plugin::users-permissions.user'
+    >;
+  };
+}
+
 export interface ApiAppointmentAppointment extends Struct.CollectionTypeSchema {
   collectionName: 'appointments';
   info: {
@@ -480,17 +596,21 @@ export interface ApiAppointmentAppointment extends Struct.CollectionTypeSchema {
   attributes: {
     appointmentDate: Schema.Attribute.DateTime & Schema.Attribute.Required;
     appointmentStatus: Schema.Attribute.Enumeration<
-      ['PENDING', 'CONFIRMED', 'REASSIGNED', 'CANCELLED', 'EXPIRED']
+      [
+        'PENDING',
+        'CONFIRMED',
+        'REASSIGNED',
+        'CANCELLED',
+        'EXPIRED',
+        'ACTIVATED',
+        'COMPLETED',
+      ]
     > &
       Schema.Attribute.Required &
       Schema.Attribute.DefaultTo<'PENDING'>;
     assignedDoctor: Schema.Attribute.Relation<
       'manyToOne',
       'api::doctor.doctor'
-    >;
-    consultation: Schema.Attribute.Relation<
-      'oneToOne',
-      'api::consultation.consultation'
     >;
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
@@ -529,42 +649,34 @@ export interface ApiAppointmentAppointment extends Struct.CollectionTypeSchema {
   };
 }
 
-export interface ApiConsultationConsultation
-  extends Struct.CollectionTypeSchema {
-  collectionName: 'consultations';
+export interface ApiCategoryCategory extends Struct.CollectionTypeSchema {
+  collectionName: 'categories';
   info: {
-    displayName: 'consultation';
-    pluralName: 'consultations';
-    singularName: 'consultation';
+    displayName: 'Category';
+    pluralName: 'categories';
+    singularName: 'category';
   };
   options: {
-    draftAndPublish: true;
+    draftAndPublish: false;
   };
   attributes: {
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
-    date: Schema.Attribute.Date;
-    diagnostic: Schema.Attribute.Text;
-    dossier_medical: Schema.Attribute.Relation<
-      'manyToOne',
-      'api::dossier-medical.dossier-medical'
+    doctors: Schema.Attribute.Relation<'oneToMany', 'api::doctor.doctor'>;
+    gallery: Schema.Attribute.Media<
+      'images' | 'files' | 'videos' | 'audios',
+      true
     >;
+    imageUrl: Schema.Attribute.Media<'images' | 'files' | 'videos' | 'audios'>;
     locale: Schema.Attribute.String & Schema.Attribute.Private;
     localizations: Schema.Attribute.Relation<
       'oneToMany',
-      'api::consultation.consultation'
+      'api::category.category'
     > &
       Schema.Attribute.Private;
-    ordonnance: Schema.Attribute.Relation<
-      'oneToOne',
-      'api::ordonnance.ordonnance'
-    >;
+    name: Schema.Attribute.String;
     publishedAt: Schema.Attribute.DateTime;
-    rendez_vous: Schema.Attribute.Relation<
-      'oneToOne',
-      'api::appointment.appointment'
-    >;
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
@@ -628,10 +740,11 @@ export interface ApiDoctorDoctor extends Struct.CollectionTypeSchema {
     singularName: 'doctor';
   };
   options: {
-    draftAndPublish: true;
+    draftAndPublish: false;
   };
   attributes: {
     address: Schema.Attribute.String & Schema.Attribute.Required;
+    category: Schema.Attribute.Relation<'manyToOne', 'api::category.category'>;
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
@@ -657,7 +770,6 @@ export interface ApiDoctorDoctor extends Struct.CollectionTypeSchema {
       'oneToMany',
       'api::appointment.appointment'
     >;
-    service: Schema.Attribute.Relation<'oneToOne', 'api::service.service'>;
     speciality: Schema.Attribute.String & Schema.Attribute.Required;
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
@@ -686,10 +798,6 @@ export interface ApiDossierMedicalDossierMedical
   };
   attributes: {
     allergies: Schema.Attribute.Text;
-    consultation: Schema.Attribute.Relation<
-      'oneToMany',
-      'api::consultation.consultation'
-    >;
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
@@ -750,10 +858,6 @@ export interface ApiOrdonnanceOrdonnance extends Struct.CollectionTypeSchema {
     draftAndPublish: true;
   };
   attributes: {
-    consultation: Schema.Attribute.Relation<
-      'oneToOne',
-      'api::consultation.consultation'
-    >;
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
@@ -847,37 +951,43 @@ export interface ApiPatientPatient extends Struct.CollectionTypeSchema {
   };
 }
 
-export interface ApiServiceService extends Struct.CollectionTypeSchema {
-  collectionName: 'services';
+export interface ApiReceptionistReceptionist
+  extends Struct.CollectionTypeSchema {
+  collectionName: 'receptionists';
   info: {
-    displayName: 'Service';
-    pluralName: 'services';
-    singularName: 'service';
+    displayName: 'Receptionist';
+    pluralName: 'receptionists';
+    singularName: 'receptionist';
   };
   options: {
     draftAndPublish: true;
   };
   attributes: {
+    address: Schema.Attribute.String;
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
-    description: Schema.Attribute.Text & Schema.Attribute.Required;
-    gallerie_service: Schema.Attribute.Media<
-      'images' | 'files' | 'videos' | 'audios',
-      true
-    >;
-    image: Schema.Attribute.Media<'images' | 'files' | 'videos' | 'audios'>;
+    department: Schema.Attribute.String;
     locale: Schema.Attribute.String & Schema.Attribute.Private;
     localizations: Schema.Attribute.Relation<
       'oneToMany',
-      'api::service.service'
+      'api::receptionist.receptionist'
     > &
       Schema.Attribute.Private;
-    nom: Schema.Attribute.String & Schema.Attribute.Required;
+    phone: Schema.Attribute.String;
     publishedAt: Schema.Attribute.DateTime;
+    rating: Schema.Attribute.Decimal;
+    schedule: Schema.Attribute.String;
+    shift: Schema.Attribute.Enumeration<['morning', 'afternoon', 'full']>;
+    specialty: Schema.Attribute.String;
+    status: Schema.Attribute.String;
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
+    user: Schema.Attribute.Relation<
+      'oneToOne',
+      'plugin::users-permissions.user'
+    >;
   };
 }
 
@@ -1406,6 +1516,10 @@ export interface PluginUsersPermissionsUser
     draftAndPublish: false;
   };
   attributes: {
+    ai_conversations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::ai-conversation.ai-conversation'
+    >;
     blocked: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
     confirmationToken: Schema.Attribute.String & Schema.Attribute.Private;
     confirmed: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
@@ -1439,7 +1553,9 @@ export interface PluginUsersPermissionsUser
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
-    user_role: Schema.Attribute.Enumeration<['patient', 'doctor', 'admin']>;
+    user_role: Schema.Attribute.Enumeration<
+      ['patient', 'doctor', 'admin', 'receptionist']
+    >;
     username: Schema.Attribute.String &
       Schema.Attribute.Required &
       Schema.Attribute.Unique &
@@ -1461,8 +1577,11 @@ declare module '@strapi/strapi' {
       'admin::transfer-token': AdminTransferToken;
       'admin::transfer-token-permission': AdminTransferTokenPermission;
       'admin::user': AdminUser;
+      'api::administrator.administrator': ApiAdministratorAdministrator;
+      'api::ai-conversation.ai-conversation': ApiAiConversationAiConversation;
+      'api::ai-session.ai-session': ApiAiSessionAiSession;
       'api::appointment.appointment': ApiAppointmentAppointment;
-      'api::consultation.consultation': ApiConsultationConsultation;
+      'api::category.category': ApiCategoryCategory;
       'api::dayplan.dayplan': ApiDayplanDayplan;
       'api::doctor.doctor': ApiDoctorDoctor;
       'api::dossier-medical.dossier-medical': ApiDossierMedicalDossierMedical;
@@ -1470,7 +1589,7 @@ declare module '@strapi/strapi' {
       'api::ordonnance.ordonnance': ApiOrdonnanceOrdonnance;
       'api::paiement.paiement': ApiPaiementPaiement;
       'api::patient.patient': ApiPatientPatient;
-      'api::service.service': ApiServiceService;
+      'api::receptionist.receptionist': ApiReceptionistReceptionist;
       'api::time-slot.time-slot': ApiTimeSlotTimeSlot;
       'api::weekagenda.weekagenda': ApiWeekagendaWeekagenda;
       'plugin::content-releases.release': PluginContentReleasesRelease;

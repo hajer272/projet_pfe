@@ -1,0 +1,58 @@
+﻿{
+  "kind": "collectionType",
+  "collectionName": "categories",
+  "info": {
+    "singularName": "categorie",
+    "pluralName": "categories",
+    "displayName": "Catégorie"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "nom": {
+      "type": "string",
+      "columnName": "name"
+    },
+    "image": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": [
+        "images",
+        "files",
+        "videos",
+        "audios"
+      ],
+      "columnName": "imageUrl"
+    },
+    "galerie": {
+      "type": "media",
+      "multiple": true,
+      "allowedTypes": [
+        "images",
+        "files",
+        "videos",
+        "audios"
+      ],
+      "columnName": "gallery"
+    },
+    "docteurs": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::docteur.docteur",
+      "mappedBy": "categorie",
+      "columnName": "doctors"
+    },
+    "receptionnistes": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::receptionniste.receptionniste",
+      "mappedBy": "categorie",
+      "columnName": "receptionists"
+    },
+    "description": {
+      "type": "text"
+    }
+  }
+}

@@ -1,9 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:projet_pfe/core/constants/app_colors.dart';
-import 'package:projet_pfe/services/doctor/agenda_service.dart';
-import 'package:projet_pfe/services/appointment/appointment_service.dart';
+import 'package:projet_pfe/services/docteur/agenda_service.dart';
+import 'package:projet_pfe/services/rendez_vous/rendez_vous_service.dart';
 import 'package:projet_pfe/core/service/api_service.dart';
+import 'package:provider/provider.dart';
+import 'package:projet_pfe/providers/auth_provider.dart';
+import 'package:projet_pfe/providers/paiement_provider.dart';
+import 'package:projet_pfe/providers/rdv_provider.dart';
+import 'package:projet_pfe/views/navigation/navigation.dart';
 
 class DoctorBookingView extends StatefulWidget {
   final Map<String, dynamic> doctor;
@@ -16,7 +21,7 @@ class DoctorBookingView extends StatefulWidget {
 
 class _DoctorBookingViewState extends State<DoctorBookingView> {
   final AgendaService _agendaService = AgendaService();
-  final AppointmentService _appointmentService = AppointmentService();
+  final RendezVousService _appointmentService = RendezVousService();
   final ApiService _apiService = ApiService();
 
   Map<String, dynamic>? agenda;
@@ -26,9 +31,11 @@ class _DoctorBookingViewState extends State<DoctorBookingView> {
   String? selectedDay;
   Map<String, dynamic>? selectedSlot;
   bool isBooking = false;
+  double _price = 70.0; // Prix par défaut
 
-  static const List<String> _englishDays = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+  
   static const List<String> _frenchDays = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"];
+  static const List<String> _englishDays = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
   static const List<String> _frenchMonths = ["", "Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"];
 
   @override
@@ -37,26 +44,26 @@ class _DoctorBookingViewState extends State<DoctorBookingView> {
     _loadData();
   }
 
-  Future<void> _loadData() async {
+  Future<void> _loadData() async {// Récupérer l'ID du patient depuis les préférences partagées
     try {
       final prefs = await SharedPreferences.getInstance();
       final userId = prefs.get('userId')?.toString();
       
       if (userId != null) {
-        final patientRes = await _apiService.get('/patients/me');
+        final patientRes = await _apiService.get('/patients/moi');
         final patientData = patientRes.data['data'] as List?;
         if (patientData != null && patientData.isNotEmpty) {
           patientId = patientData.first['documentId'] ?? patientData.first['id'].toString();
         }
       }
 
-      final doctorId = widget.doctor['documentId'] ?? widget.doctor['id'].toString();
+      final doctorId = widget.doctor['profileId']?.toString() ?? widget.doctor['documentId'] ?? widget.doctor['id'].toString();
       final data = await _agendaService.getDoctorAgendaForPatient(doctorId);
       
       if (mounted) {
         setState(() {
           agenda = data;
-          selectedDay = _englishDays.first; // Lundi par défaut
+          selectedDay = _englishDays.first; // Monday par défaut
           isLoading = false;
         });
       }
@@ -99,54 +106,74 @@ class _DoctorBookingViewState extends State<DoctorBookingView> {
     }
   }
 
-  Future<void> _confirmBooking() async {
-    if (selectedSlot == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Veuillez sélectionner un créneau horaire.")),
-      );
+  void _showError(String msg) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(msg), backgroundColor: Colors.red, behavior: SnackBarBehavior.floating),
+    );
+  }
+
+  void _showSuccess(String msg) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(msg), backgroundColor: Colors.green, behavior: SnackBarBehavior.floating),
+    );
+  }
+
+  void _showInfo(String msg) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(msg), backgroundColor: Colors.blue, behavior: SnackBarBehavior.floating),
+    );
+  }
+
+  Future<void> _handleReservation() async {
+    final rdvProvider = context.read<RdvProvider>();
+    final authProvider = context.read<AuthProvider>();
+
+    final token = authProvider.token;
+    if (token == null) {
+      _showError('Session expirée. Veuillez vous reconnecter.');
       return;
     }
 
+    if (selectedSlot == null) {
+      _showError('Veuillez sélectionner un créneau');
+      return;
+    }
+
+    // Préparer les données dans le provider
+    rdvProvider.setSelectedSlot(selectedSlot!['id'].toString());
+    rdvProvider.setSelectedDoctor(widget.doctor['profileId']?.toString() ?? widget.doctor['documentId'] ?? widget.doctor['id'].toString());
+    
     setState(() => isBooking = true);
 
-    try {
-      // On utilise profileId car c'est l'ID du Profil Docteur dans Strapi, et non l'ID Utilisateur
-      final doctorProfileId = widget.doctor['profileId']?.toString() ?? widget.doctor['documentId'] ?? widget.doctor['id'].toString();
-      final dateStr = agenda?['weekStartDate'] ?? DateTime.now().toIso8601String();
-      final date = DateTime.parse(dateStr);
-
-      print("DEBUG: Tentative de réservation - Patient: $patientId, Doctor: $doctorProfileId, Slot: ${selectedSlot!['id']}");
-
-      final success = await _appointmentService.bookAppointment(
-        doctorId: doctorProfileId,
-        timeSlotId: selectedSlot!['id'].toString(),
-        date: date,
-      );
-
+    // Créer le rendez-vous (en statut PENDING)
+    final created = await rdvProvider.createReservation(token: token);
+    
+    if (mounted) {
       setState(() => isBooking = false);
-
-      if (success) {
-        if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text("✅ Demande de rendez-vous envoyée avec succès !"),
-            backgroundColor: Colors.green,
-          ),
-        );
-        _loadData(); // Recharger pour rafraîchir les créneaux
+      if (created) {
+        _showSuccess('Demande de rendez-vous envoyée ! En attente de confirmation.');
+        
+        final user = authProvider.user;
+        final profile = authProvider.profil;
+        
+        if (user != null) {
+          Navigator.pushAndRemoveUntil(
+            context,
+            MaterialPageRoute(
+              builder: (context) => Navigation(
+                token: token,
+                user: user,
+                profile: profile,
+                initialIndex: 2, // 2 est l'index de RendezVousView dans Navigation
+              ),
+            ),
+            (route) => false,
+          );
+        } else {
+          Navigator.pop(context);
+        }
       } else {
-        if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text("❌ Erreur lors de la réservation. Vérifiez vos permissions."), backgroundColor: Colors.red),
-        );
-      }
-    } catch (e) {
-      print("DEBUG: Erreur critique lors de la confirmation: $e");
-      setState(() => isBooking = false);
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text("❌ Une erreur est survenue : $e"), backgroundColor: Colors.red),
-        );
+        _showError(rdvProvider.errorMessage ?? 'Erreur de réservation');
       }
     }
   }
@@ -154,7 +181,7 @@ class _DoctorBookingViewState extends State<DoctorBookingView> {
   @override
   Widget build(BuildContext context) {
     final docName = widget.doctor['nom'] ?? "Médecin";
-    final docSpec = widget.doctor['speciality'] ?? "Spécialité";
+    final docSpec = widget.doctor['specialite'] ?? "Spécialité";
 
     return Scaffold(
       backgroundColor: Colors.grey.shade50,
@@ -162,7 +189,7 @@ class _DoctorBookingViewState extends State<DoctorBookingView> {
           ? const Center(child: CircularProgressIndicator(color: AppColors.primary_color))
           : CustomScrollView(
               slivers: [
-                // 1. App Bar & Profile Header
+                // App Bar & Profile Header
                 SliverAppBar(
                   expandedHeight: 180,
                   pinned: true,
@@ -174,7 +201,7 @@ class _DoctorBookingViewState extends State<DoctorBookingView> {
                         gradient: LinearGradient(
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
-                          colors: [AppColors.primary_color, Color(0xFF6A85B6)],
+                          colors: [AppColors.primary_color, Color(0xFF2E8B57)],
                         ),
                       ),
                       child: Padding(
@@ -214,7 +241,7 @@ class _DoctorBookingViewState extends State<DoctorBookingView> {
                   ),
                 ),
 
-                // 2. Sélection du Jour
+                // Sélection du Jour
                 SliverToBoxAdapter(
                   child: Container(
                     padding: const EdgeInsets.only(top: 20, bottom: 10),
@@ -234,7 +261,7 @@ class _DoctorBookingViewState extends State<DoctorBookingView> {
                           child: ListView.builder(
                             scrollDirection: Axis.horizontal,
                             padding: const EdgeInsets.symmetric(horizontal: 15),
-                            itemCount: _englishDays.length,
+                            itemCount: _frenchDays.length,
                             itemBuilder: (context, index) {
                               final dayEng = _englishDays[index];
                               final dayFr = _frenchDays[index];
@@ -290,7 +317,7 @@ class _DoctorBookingViewState extends State<DoctorBookingView> {
                   ),
                 ),
 
-                // 3. Grille des Heures
+                //Grille des Heures
                 SliverPadding(
                   padding: const EdgeInsets.all(20),
                   sliver: _buildTimeSlotsSliver(),
@@ -321,55 +348,127 @@ class _DoctorBookingViewState extends State<DoctorBookingView> {
       );
     }
 
-    final slots = currentDayPlan['time_slots'] as List? ?? [];
+    final allSlots = currentDayPlan['time_slots'] as List? ?? [];
+    // Filtrer pour ne garder que les créneaux ACTIFS (non réservés)
+    final slots = allSlots.where((s) => s['est_actif'] == true || s['isActive'] == true).toList();
+    
     if (slots.isEmpty) {
       return const SliverToBoxAdapter(
         child: Center(child: Text("Aucun créneau horaire défini.", style: TextStyle(color: Colors.grey))),
       );
     }
 
-    return SliverGrid(
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 3,
-        childAspectRatio: 2.2,
-        crossAxisSpacing: 12,
-        mainAxisSpacing: 12,
-      ),
-      delegate: SliverChildBuilderDelegate(
-        (context, index) {
-          final slot = slots[index];
-          final isSelected = selectedSlot != null && selectedSlot!['id'] == slot['id'];
+    final dayType = currentDayPlan['dayType'] ?? 'normal';
+    final notes = currentDayPlan['notes'] as String?;
 
-          return GestureDetector(
-            onTap: () => setState(() => selectedSlot = slot),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
-              decoration: BoxDecoration(
-                color: isSelected ? AppColors.primary_color : Colors.white,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: isSelected ? AppColors.primary_color : Colors.grey.shade200,
-                  width: 1.5
+    if (dayType == 'Off') {
+      return SliverToBoxAdapter(
+        child: Container(
+          margin: const EdgeInsets.symmetric(vertical: 40),
+          child: Column(
+            children: [
+              Icon(Icons.beach_access, size: 60, color: Colors.grey.shade300),
+              const SizedBox(height: 16),
+              const Text("Le docteur est en congé ce jour-là.", 
+                style: TextStyle(color: Colors.grey, fontSize: 16, fontWeight: FontWeight.w500)),
+              if (notes != null && notes.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 40),
+                  child: Text(notes, textAlign: TextAlign.center, 
+                    style: TextStyle(color: Colors.grey.shade400, fontStyle: FontStyle.italic)),
                 ),
-                boxShadow: isSelected 
-                  ? [BoxShadow(color: AppColors.primary_color.withOpacity(0.2), blurRadius: 4, offset: const Offset(0, 2))]
-                  : null,
-              ),
-              child: Center(
-                child: Text(
-                  formatTime(slot['startTime']),
-                  style: TextStyle(
-                    color: isSelected ? Colors.white : AppColors.primary_color,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 16,
+              ],
+            ],
+          ),
+        ),
+      );
+    }
+
+    if (slots.isEmpty) {
+      return SliverToBoxAdapter(
+        child: Container(
+          margin: const EdgeInsets.symmetric(vertical: 40),
+          child: Column(
+            children: [
+              Icon(Icons.event_busy, size: 60, color: Colors.grey.shade300),
+              const SizedBox(height: 16),
+              const Text("Aucun créneau disponible.", 
+                style: TextStyle(color: Colors.grey, fontSize: 16)),
+              if (dayType == 'OnCall') ...[
+                const SizedBox(height: 12),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  decoration: BoxDecoration(color: Colors.red.shade50, borderRadius: BorderRadius.circular(20)),
+                  child: Text("Journée d'urgence uniquement", 
+                    style: TextStyle(color: Colors.red.shade700, fontWeight: FontWeight.bold, fontSize: 12)),
+                ),
+              ],
+            ],
+          ),
+        ),
+      );
+    }
+
+    return SliverMainAxisGroup(
+      slivers: [
+        if (dayType == 'OnCall')
+          SliverToBoxAdapter(
+            child: Container(
+              margin: const EdgeInsets.only(bottom: 20),
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(color: Colors.orange.shade50, borderRadius: BorderRadius.circular(12), border: Border.all(color: Colors.orange.shade200)),
+              child: Row(children: [
+                const Icon(Icons.emergency, color: Colors.orange, size: 20),
+                const SizedBox(width: 10),
+                const Expanded(child: Text("Journée d'urgence : les rendez-vous peuvent être décalés.", style: TextStyle(color: Colors.orange, fontSize: 13, fontWeight: FontWeight.bold))),
+              ]),
+            ),
+          ),
+        SliverGrid(
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 3,
+            childAspectRatio: 2.2,
+            crossAxisSpacing: 12,
+            mainAxisSpacing: 12,
+          ),
+          delegate: SliverChildBuilderDelegate(
+            (context, index) {
+              final slot = slots[index];
+              final isSelected = selectedSlot != null && selectedSlot!['id'] == slot['id'];
+
+              return GestureDetector(
+                onTap: () => setState(() => selectedSlot = slot),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
+                  decoration: BoxDecoration(
+                    color: isSelected ? AppColors.primary_color : Colors.white,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: isSelected ? AppColors.primary_color : Colors.grey.shade200,
+                      width: 1.5
+                    ),
+                    boxShadow: isSelected 
+                      ? [BoxShadow(color: AppColors.primary_color.withOpacity(0.2), blurRadius: 4, offset: const Offset(0, 2))]
+                      : null,
+                  ),
+                  child: Center(
+                    child: Text(
+                      formatTime(slot['startTime']),
+                      style: TextStyle(
+                        color: isSelected ? Colors.white : AppColors.primary_color,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16,
+                      ),
+                    ),
                   ),
                 ),
-              ),
-            ),
-          );
-        },
-        childCount: slots.length,
-      ),
+              );
+            },
+            childCount: slots.length,
+          ),
+        ),
+      ],
     );
   }
 
@@ -377,7 +476,12 @@ class _DoctorBookingViewState extends State<DoctorBookingView> {
     if (isLoading) return const SizedBox.shrink();
     
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: EdgeInsets.only(
+        left: 20,
+        right: 20,
+        top: 20,
+        bottom: MediaQuery.of(context).padding.bottom + 20,
+      ),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(25)),
@@ -418,7 +522,7 @@ class _DoctorBookingViewState extends State<DoctorBookingView> {
             width: double.infinity,
             height: 55,
             child: ElevatedButton(
-              onPressed: selectedSlot == null || isBooking ? null : _confirmBooking,
+              onPressed: selectedSlot == null || isBooking ? null : _handleReservation,
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary_color,
                 disabledBackgroundColor: Colors.grey.shade300,
@@ -427,11 +531,11 @@ class _DoctorBookingViewState extends State<DoctorBookingView> {
               ),
               child: isBooking
                   ? const CircularProgressIndicator(color: Colors.white)
-                  : Text(
-                      "Prendre RDV",
+                  : const Text(
+                      "Réserver",
                       style: TextStyle(
                         fontSize: 18, 
-                        color: selectedSlot == null ? Colors.white.withOpacity(0.5) : Colors.white, 
+                        color: Colors.white, 
                         fontWeight: FontWeight.bold
                       ),
                     ),

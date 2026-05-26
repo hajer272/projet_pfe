@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="NONE" />
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="3f5c104d-6bd7-4f41-b998-097c3c65707f" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/.idea/.gitignore" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/caches/deviceStreaming.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/caches/deviceStreaming.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/misc.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/projet_pfe.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/projet_pfe.iml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/vcs.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/vcs.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.vscode/settings.json" beforeDir="false" afterPath="$PROJECT_DIR$/.vscode/settings.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/config/middlewares.js" beforeDir="false" afterPath="$PROJECT_DIR$/backend/config/middlewares.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/config/server.js" beforeDir="false" afterPath="$PROJECT_DIR$/backend/config/server.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/favicon.png" beforeDir="false" afterPath="$PROJECT_DIR$/backend/favicon.png" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/package-lock.json" beforeDir="false" afterPath="$PROJECT_DIR$/backend/package-lock.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/package.json" beforeDir="false" afterPath="$PROJECT_DIR$/backend/package.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/api/administrator/content-types/administrator/schema.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/api/administrator/controllers/administrator.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/api/administrator/routes/administrator.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/api/administrator/services/administrator.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/api/ai-agent/controllers/ai-agent.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/api/ai-agent/routes/ai-agent.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/api/ai-agent/services/ai-agent.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/api/ai-conversation/content-types/ai-conversation/schema.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/api/ai-conversation/controllers/ai-conversation.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/api/ai-conversation/routes/ai-conversation.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/api/ai-conversation/services/ai-conversation.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/api/ai-session/content-types/ai-session/schema.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/api/ai-session/controllers/ai-session.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/api/ai-session/routes/ai-session.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/api/ai-session/services/ai-session.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/api/appointment/content-types/appointment/index.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/api/appointment/content-types/appointment/lifecycles.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/api/appointment/content-types/appointment/schema.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/api/appointment/controllers/appointment.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/api/appointment/routes/appointment.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/api/appointment/services/appointment.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/api/auth/controllers/auth.js" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/api/auth/controllers/auth.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/api/auth/routes/auth.js" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/api/auth/routes/auth.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/api/auth/services/auth.js" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/api/auth/services/auth.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/api/category/content-types/category/schema.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/api/category/controllers/category.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/api/category/routes/category.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/api/category/services/category.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/api/dayplan/content-types/dayplan/schema.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/api/dayplan/controllers/dayplan.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/api/dayplan/routes/dayplan.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/api/dayplan/services/dayplan.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/api/doctor/content-types/doctor/schema.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/api/doctor/controllers/doctor.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/api/doctor/routes/doctor.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/api/doctor/services/doctor.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/api/dossier-medical/content-types/dossier-medical/schema.json" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/api/dossier-medical/content-types/dossier-medical/schema.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/api/dossier-medical/controllers/dossier-medical.js" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/api/dossier-medical/controllers/dossier-medical.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/api/facture/content-types/facture/schema.json" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/api/facture/content-types/facture/schema.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/api/ordonnance/content-types/ordonnance/schema.json" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/api/ordonnance/content-types/ordonnance/schema.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/api/paiement/content-types/paiement/schema.json" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/api/paiement/content-types/paiement/schema.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/api/paiement/controllers/paiement.js" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/api/paiement/controllers/paiement.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/api/paiement/routes/paiement.js" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/api/paiement/routes/paiement.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/api/paiement/services/paiement.js" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/api/paiement/services/paiement.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/api/patient/content-types/patient/schema.json" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/api/patient/content-types/patient/schema.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/api/patient/controllers/patient.js" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/api/patient/controllers/patient.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/api/patient/routes/patient.js" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/api/patient/routes/patient.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/api/patient/services/patient.js" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/api/patient/services/patient.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/api/receptionist/content-types/receptionist/schema.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/api/receptionist/controllers/receptionist.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/api/receptionist/routes/receptionist.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/api/receptionist/services/receptionist.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/api/time-slot/content-types/time-slot/schema.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/api/time-slot/controllers/time-slot.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/api/time-slot/routes/time-slot.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/api/time-slot/services/time-slot.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/api/weekagenda/content-types/weekagenda/schema.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/api/weekagenda/controllers/weekagenda.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/api/weekagenda/routes/weekagenda.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/api/weekagenda/services/weekagenda.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/extensions/users-permissions/content-types/user/schema.json" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/extensions/users-permissions/content-types/user/schema.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/firebase/firebase.service.js" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/firebase/firebase.service.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/index.js" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/index.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/policies/isClinicStaff.js" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/policies/isClinicStaff.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/utils/email.js" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/utils/email.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/types/generated/components.d.ts" beforeDir="false" afterPath="$PROJECT_DIR$/backend/types/generated/components.d.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/types/generated/contentTypes.d.ts" beforeDir="false" afterPath="$PROJECT_DIR$/backend/types/generated/contentTypes.d.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/android/app/build.gradle.kts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/android/app/build.gradle.kts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/android/app/src/main/kotlin/com/example/projet_pfe/MainActivity.kt" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/android/app/src/main/kotlin/com/example/projet_pfe/MainActivity.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/android/app/src/main/res/values-night/styles.xml" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/android/app/src/main/res/values-night/styles.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/android/app/src/main/res/values/styles.xml" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/android/app/src/main/res/values/styles.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/android/gradle.properties" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/android/gradle.properties" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/android/settings.gradle.kts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/android/settings.gradle.kts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/lib/core/constants/app_Strings.dart" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/lib/core/constants/app_Strings.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/lib/core/constants/app_images.dart" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/lib/core/constants/app_images.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/lib/core/service/api_service.dart" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/lib/core/service/api_service.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/lib/core/utils/validators.dart" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/lib/core/utils/validators.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/lib/firebase_options.dart" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/lib/firebase_options.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/lib/main.dart" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/lib/main.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/lib/models/Appointment/appointment.dart" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/lib/models/Category/category_model.dart" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/lib/models/Dayplan/dayplan.dart" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/lib/models/Patient/patient.dart" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/lib/models/Patient/patient.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/lib/models/TimeSlot/timeslot.dart" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/lib/models/User/user.dart" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/lib/models/User/user.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/lib/models/WeekAgenda/weekagenda.dart" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/lib/models/ai-session/ai_session.dart" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/lib/models/doctor/doctor.dart" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/lib/models/dossier-medical/dossier-medical.dart" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/lib/models/facture/facture.dart" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/lib/models/facture/facture.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/lib/services/appointment/appointment_service.dart" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/lib/services/auth/auth_service.dart" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/lib/services/auth/auth_service.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/lib/services/category/category_service.dart" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/lib/services/chat/ai_service.dart" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/lib/services/chat/ai_service.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/lib/services/chat/firebase_chat_service.dart" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/lib/services/chat/firebase_chat_service.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/lib/services/doctor/agenda_service.dart" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/lib/services/doctor/doctor_service.dart" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/lib/services/medical_record/medical_record_service.dart" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/lib/views/Appointment/Appointment.dart" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/lib/views/auth/forget_password.dart" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/lib/views/auth/forget_password.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/lib/views/auth/login.dart" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/lib/views/auth/login.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/lib/views/auth/register.dart" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/lib/views/auth/register.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/lib/views/chat/ai_chat_screen.dart" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/lib/views/chat/ai_chat_screen.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/lib/views/chat/conversations_list_view.dart" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/lib/views/chat/conversations_list_view.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/lib/views/chat/patient_doctor_chat_screen.dart" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/lib/views/chat/patient_doctor_chat_screen.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/lib/views/doctor/agenda_view.dart" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/lib/views/doctor/agenda_view.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/lib/views/doctor/doctor_appointments_view.dart" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/lib/views/doctor/doctor_home.dart" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/lib/views/doctor/doctor_home.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/lib/views/home/all_categories.dart" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/lib/views/home/all_categories.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/lib/views/home/categories.dart" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/lib/views/home/categories.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/lib/views/home/home.dart" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/lib/views/home/home.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/lib/views/medical_record/medical_record_view.dart" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/lib/views/medical_record/medical_record_view.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/lib/views/navigation/navigation.dart" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/lib/views/navigation/navigation.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/lib/views/onboarding/onboarding_page.dart" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/lib/views/onboarding/onboarding_page.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/lib/views/onboarding/onboarding_screen.dart" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/lib/views/onboarding/onboarding_screen.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/lib/views/patient/doctor_booking_view.dart" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/lib/views/patient/doctor_booking_view.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/lib/views/profile/profile.dart" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/lib/views/profile/profile.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/lib/widgets/buttons/Primary_button.dart" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/lib/widgets/buttons/Primary_button.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/lib/widgets/cards/category_card.dart" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/lib/widgets/cards/category_card.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/lib/widgets/input/customtextfield.dart" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/lib/widgets/input/customtextfield.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/lib/widgets/links/forget_password.dart" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/lib/widgets/links/forget_password.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/lib/widgets/links/sign_up.dart" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/lib/widgets/links/sign_up.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/lib/widgets/lists/doctor_list.dart" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/lib/widgets/lists/doctor_list.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/lib/widgets/navigation_bar.dart/custom_buttom.dart" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/lib/widgets/navigation_bar.dart/custom_buttom.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/linux/flutter/generated_plugin_registrant.cc" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/linux/flutter/generated_plugin_registrant.cc" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/linux/flutter/generated_plugins.cmake" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/linux/flutter/generated_plugins.cmake" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/macos/Flutter/GeneratedPluginRegistrant.swift" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/macos/Flutter/GeneratedPluginRegistrant.swift" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/pubspec.lock" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/pubspec.lock" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/pubspec.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/pubspec.yaml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/test/widget_test.dart" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/test/widget_test.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/web/index.html" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/web/index.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/windows/flutter/generated_plugin_registrant.cc" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/windows/flutter/generated_plugin_registrant.cc" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/windows/flutter/generated_plugins.cmake" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/windows/flutter/generated_plugins.cmake" afterDir="false" />
+    </list>
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="ClangdSettings">
+    <option name="formatViaClangd" value="false" />
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
+  <component name="ProjectColorInfo">{
+  &quot;customColor&quot;: &quot;&quot;,
+  &quot;associatedIndex&quot;: 3
+}</component>
+  <component name="ProjectId" id="3DPHGW0q6bf3Tz93OmWrqBdHdK1" />
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.cidr.known.project.marker&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.readMode.enableVisualFormatting&quot;: &quot;true&quot;,
+    &quot;cf.first.check.clang-format&quot;: &quot;false&quot;,
+    &quot;cidr.known.project.marker&quot;: &quot;true&quot;,
+    &quot;dart.analysis.tool.window.visible&quot;: &quot;false&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;main&quot;,
+    &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;AndroidSdkUpdater&quot;,
+    &quot;show.migrate.to.gradle.popup&quot;: &quot;false&quot;
+  }
+}</component>
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="3f5c104d-6bd7-4f41-b998-097c3c65707f" name="Changes" comment="" />
+      <created>1778176690964</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1778176690964</updated>
+    </task>
+    <servers />
+  </component>
+</project>

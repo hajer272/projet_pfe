@@ -1,0 +1,33 @@
+{
+    "kind":  "collectionType",
+    "collectionName":  "administrators",
+    "info":  {
+                 "singularName":  "administrateur",
+                 "pluralName":  "administrateurs",
+                 "displayName":  "Administrateur"
+             },
+    "options":  {
+                    "draftAndPublish":  true
+                },
+    "pluginOptions":  {
+
+                      },
+    "attributes":  {
+                       "department":  {
+                                          "type":  "string"
+                                      },
+                       "status":  {
+                                      "type":  "enumeration",
+                                      "enum":  [
+                                                   "Active",
+                                                   "Inactive"
+                                               ],
+                                      "default":  "Active"
+                                  },
+                       "user":  {
+                                    "type":  "relation",
+                                    "relation":  "oneToOne",
+                                    "target":  "plugin::users-permissions.user"
+                                }
+                   }
+}

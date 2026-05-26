@@ -1,6 +1,6 @@
-module.exports = async (ctx, next) => {
+module.exports = async (ctx, next) => {// Vérifie si l'utilisateur est connecté et a un rôle de personnel de la clinique
     const user = ctx.state.user;
-    const staffRoles = ['admin', 'doctor', 'receptionist', 'Admin', 'Doctor', 'Receptionist'];
+    const staffRoles = ['admin', 'doctor', 'receptionist', 'administrator', 'Admin', 'Doctor', 'Receptionist', 'Administrator'];
     
     if (!user || !staffRoles.includes(user.user_role)) {
         const msg = "Action refusée: accès réservé au personnel de la clinique";

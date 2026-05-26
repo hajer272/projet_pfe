@@ -1,0 +1,122 @@
+{
+  "kind": "collectionType",
+  "collectionName": "appointments",
+  "info": {
+    "singularName": "rendez-vous",
+    "pluralName": "les-rendez-vous",
+    "displayName": "Rendez-vous"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "patient": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::patient.patient",
+      "inversedBy": "rendez_vous"
+    },
+    "docteur_demande": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::docteur.docteur"
+    },
+    "docteur_assigne": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::docteur.docteur"
+    },
+    "date_rendez_vous": {
+      "type": "datetime",
+      "required": true,
+      "columnName": "appointmentDate"
+    },
+    "statut_rendez_vous": {
+      "type": "enumeration",
+      "required": true,
+      "default": "PENDING",
+      "enum": [
+        "PENDING",
+        "CONFIRMED",
+        "REASSIGNED",
+        "CANCELLED",
+        "EXPIRED",
+        "ACTIVATED",
+        "COMPLETED"
+      ],
+      "columnName": "appointmentStatus"
+    },
+    "expire_le": {
+      "type": "datetime",
+      "columnName": "expiresAt"
+    },
+    "est_age": {
+      "type": "boolean",
+      "default": false,
+      "columnName": "isElderly"
+    },
+    "est_handicape": {
+      "type": "boolean",
+      "default": false,
+      "columnName": "isHandicapped"
+    },
+    "type": {
+      "type": "enumeration",
+      "default": "normal",
+      "enum": [
+        "normal",
+        "urgent",
+        "special"
+      ]
+    },
+    "arrivee_patient": {
+      "type": "datetime",
+      "columnName": "patientCheckIn"
+    },
+    "arrivee_docteur": {
+      "type": "datetime",
+      "columnName": "doctorCheckIn"
+    },
+    "ordonnance": {
+      "type": "text"
+    },
+    "statut_paiement": {
+      "type": "enumeration",
+      "default": "unpaid",
+      "enum": [
+        "unpaid",
+        "paid",
+        "cnam"
+      ],
+      "columnName": "paymentStatus"
+    },
+    "facture_pdf": {
+      "type": "media",
+      "multiple": false,
+      "required": false,
+      "allowedTypes": [
+        "files"
+      ],
+      "columnName": "invoice"
+    },
+    "creneau_horaire": {
+      "type": "relation",
+      "relation": "oneToOne",
+      "target": "api::creneau-horaire.creneau-horaire",
+      "mappedBy": "rendez_vous"
+    },
+    "docteur": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::docteur.docteur",
+      "inversedBy": "rendez_vous"
+    },
+    "paiements": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::paiement.paiement",
+      "mappedBy": "rendez_vous"
+    }
+  }
+}

@@ -84,7 +84,7 @@
     "ai_conversations": {
       "type": "relation",
       "relation": "oneToMany",
-      "target": "api::ai-conversation.ai-conversation",
+      "target": "api::conversation-ia.conversation-ia",
       "mappedBy": "user"
     }
   }

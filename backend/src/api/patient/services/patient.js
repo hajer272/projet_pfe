@@ -9,7 +9,7 @@ try {
 
 module.exports = createCoreService('api::patient.patient', ({ strapi }) => ({
   async registerPatient(data) {
-    const { username, email, password, address, phone } = data;
+    const { username, email, password, adresse, telephone } = data;
 
     const existing = await strapi.db
       .query("plugin::users-permissions.user")
@@ -42,16 +42,17 @@ module.exports = createCoreService('api::patient.patient', ({ strapi }) => ({
         "api::patient.patient",
         {
           data: {
-            address: address || null,
-            phone: phone || null,
+            nom: username,
+            adresse: adresse || null,
+            telephone: telephone || null,
             user: user.id,
             publishedAt: new Date(), 
           },
         }
       );
-      console.log("Patient created :", profile);
+      console.log("Patient profile created:", profile);
     } catch (err) {
-      console.error("failed to create profile:", err);
+      console.error("Failed to create patient profile:", err.message);
       // Rollback user creation to avoid orphans
       await strapi.entityService.delete("plugin::users-permissions.user", user.id);
       throw err;
@@ -62,7 +63,7 @@ module.exports = createCoreService('api::patient.patient', ({ strapi }) => ({
         await sendEmail(
           email,
           "Bienvenue dans notre application",
-          `Bonjour ${username}\n\nVotre compte patient a été créé\nEmail: ${email}\nMot de passe: ${password}\n\nAdresse: ${address}\n`
+          `Bonjour ${username}\n\nVotre compte patient a été créé\nEmail: ${email}\nMot de passe: ${password}\n\nAdresse: ${adresse}\n`
         );
       }
     } catch (err) {
@@ -72,7 +73,7 @@ module.exports = createCoreService('api::patient.patient', ({ strapi }) => ({
     return user;
   },
 
-  async updatePatient(userId, {username, email, address, phone}) {
+  async updatePatient(userId, {username, email, adresse, telephone}) {
     const user = await strapi.db
       .query("plugin::users-permissions.user")
       .findOne({ where: { id: userId } });
@@ -95,67 +96,136 @@ module.exports = createCoreService('api::patient.patient', ({ strapi }) => ({
       }
     }
     
-    const updateUser = await strapi.entityService.update("plugin::users-permissions.user", userId, {
+    const updateUser = await strapi.db.query("plugin::users-permissions.user").update({
+      where: { id: userId },
       data: { username, email }
     });
     
     const patientProfile = await strapi.db.query("api::patient.patient").findOne({
-      where: { user: userId }
+      where: { user: { id: userId } }
     });
     
     if (patientProfile) {
-      await strapi.entityService.update("api::patient.patient", patientProfile.id, {
-        data: { address, phone }
+      await strapi.db.query("api::patient.patient").update({
+        where: { id: patientProfile.id },
+        data: { nom: username, adresse: adresse, telephone: telephone }
+      });
+    } else {
+      await strapi.entityService.create("api::patient.patient", {
+        data: {
+          nom: username,
+          adresse: adresse || null,
+          telephone: telephone || null,
+          user: userId,
+          publishedAt: new Date()
+        }
       });
     }
     
     return updateUser;
   },
 
-  async deletePatient(userId) {
-    const user = await strapi.db
-      .query("plugin::users-permissions.user")
-      .findOne({ where: { id: userId } });
-      
-    if (!user) {
-      throw new Error("Patient introuvable");
-    }
+  async deletePatient(targetId) {
+    console.log("DEBUG: deletePatient called for ID:", targetId);
     
-    if (user.user_role !== "patient" && user.user_role !== "Patient") {
-      throw new Error("Vous ne pouvez supprimer que les patients");
-    }
-      
-    const patientProfile = await strapi.db.query("api::patient.patient").findOne({
-      where: { user: userId }
+    // 1. Chercher d'abord si c'est un utilisateur directement
+    let user = await strapi.db.query("plugin::users-permissions.user").findOne({
+      where: {
+        $or: [
+          { id: isNaN(targetId) ? undefined : parseInt(targetId) },
+          { documentId: targetId }
+        ]
+      }
     });
-    
-    if (patientProfile) {
-      await strapi.entityService.delete("api::patient.patient", patientProfile.id);
+
+    // 2. Si non trouvé, chercher si c'est un ID de profil Patient
+    let patientProfile = null;
+    if (!user) {
+      patientProfile = await strapi.db.query("api::patient.patient").findOne({
+        where: {
+          $or: [
+            { id: isNaN(targetId) ? undefined : parseInt(targetId) },
+            { documentId: targetId }
+          ]
+        },
+        populate: ['user']
+      });
+      
+      if (patientProfile && patientProfile.user) {
+        user = patientProfile.user;
+        console.log("DEBUG: Found user via patient profile:", user.id);
+      }
+    } else {
+      // Si on a trouvé l'utilisateur, on cherche son profil
+      patientProfile = await strapi.db.query("api::patient.patient").findOne({
+        where: { user: { id: user.id } }
+      });
+    }
+
+    if (!user && !patientProfile) {
+      throw new Error("Patient introuvable (utilisateur et profil non trouvés)");
     }
     
-    await strapi.entityService.delete("plugin::users-permissions.user", userId);
-    return { message: "Patient supprimé avec succès" };
+    if (user) {
+      const userRole = user.user_role?.toLowerCase();
+      if (userRole !== "patient") {
+        throw new Error(`Vous ne pouvez supprimer que les patients (Rôle actuel: ${userRole})`);
+      }
+    }
+      
+    // 3. Suppression du profil patient
+    if (patientProfile) {
+      console.log("DEBUG: Deleting patient profile ID:", patientProfile.id);
+      await strapi.db.query("api::patient.patient").delete({
+        where: { id: patientProfile.id }
+      });
+    }
+    
+    // 4. Suppression de l'utilisateur
+    if (user) {
+      console.log("DEBUG: Deleting user ID:", user.id);
+      await strapi.db.query("plugin::users-permissions.user").delete({
+        where: { id: user.id }
+      });
+    }
+
+    return { message: "Patient supprimé avec succès", userId: user ? user.id : null };
   },
 
   async getPatients() {
-    const users = await strapi.db
-      .query("plugin::users-permissions.user")
-      .findMany({ where: { user_role: "patient" } });
+    try {
+      const users = await strapi.db.query("plugin::users-permissions.user").findMany({
+        where: {
+          $or: [
+            { user_role: "patient" },
+            { user_role: "Patient" }
+          ]
+        }
+      });
       
-    const result = await Promise.all(
-      users.map(async (user) => {
+      if (!users) return [];
+
+      const result = [];
+      for (const user of users) {
         const profile = await strapi.db.query("api::patient.patient").findOne({
-          where: { user: user.id }
+          where: { user: { id: user.id } }
         });
-        return {
+        
+        result.push({
           id: user.id,
+          profileId: profile?.id, // Useful for cleanup or direct ops
+          documentId: user.documentId,
           username: user.username,
+          nom: profile?.nom || user.username,
           email: user.email,
-          address: profile?.address || null,
-          phone: profile?.phone || null
-        };
-      })
-    );
-    return result;
+          adresse: profile?.adresse || null,
+          telephone: profile?.telephone || null
+        });
+      }
+      return result;
+    } catch (err) {
+      console.error("Error in getPatients service:", err);
+      return [];
+    }
   }
 }));

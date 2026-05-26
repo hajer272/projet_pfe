@@ -86,5 +86,17 @@ async updateProfile(ctx) {
   } catch (err) {
     ctx.badRequest(err.message);
   }
+},
+
+async deleteAccount(ctx) {
+  try {
+    const user = ctx.state.user;
+    if (!user) return ctx.unauthorized("Utilisateur non connecté");
+
+    await authService.deleteAccount(user.id);
+    ctx.send({ message: "Compte supprimé avec succès" });
+  } catch (err) {
+    ctx.badRequest(err.message);
+  }
 }
 };

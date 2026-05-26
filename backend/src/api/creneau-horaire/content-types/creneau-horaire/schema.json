@@ -1,0 +1,42 @@
+﻿{
+  "kind": "collectionType",
+  "collectionName": "time_slots",
+  "info": {
+    "singularName": "creneau-horaire",
+    "pluralName": "creneaux-horaires",
+    "displayName": "Créneau Horaire"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "plan_journee": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::plan-journee.plan-journee",
+      "inversedBy": "creneaux_horaires",
+      "columnName": "dayplan"
+    },
+    "heure_debut": {
+      "type": "time",
+      "columnName": "startTime"
+    },
+    "heure_fin": {
+      "type": "time",
+      "columnName": "endTime"
+    },
+    "est_actif": {
+      "type": "boolean",
+      "default": true,
+      "columnName": "isActive"
+    },
+    "rendez_vous": {
+      "type": "relation",
+      "relation": "oneToOne",
+      "target": "api::rendez-vous.rendez-vous",
+      "inversedBy": "creneau_horaire",
+      "columnName": "rendez_vous"
+    }
+  }
+}

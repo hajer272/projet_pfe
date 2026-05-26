@@ -187,7 +187,6 @@ class _AiChatScreenState extends State<AiChatScreen> {
                     },
                   ),
           ),
-          if (_isLoading && _messages.isNotEmpty) const LinearProgressIndicator(minHeight: 2),
           _buildInputBar(),
         ],
       ),
@@ -303,25 +302,86 @@ class _AiChatScreenState extends State<AiChatScreen> {
             Expanded(
               child: TextField(
                 controller: _controller,
-                focusNode: _focusNode,// Permet de garder le focus après l'envoi
+                focusNode: _focusNode,
                 decoration: InputDecoration(
                   hintText: 'Posez votre question...',
                   filled: true,
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(24), borderSide: BorderSide.none),
+                  fillColor: Colors.grey[200],
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(24),
+                    borderSide: BorderSide.none,
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(24),
+                    borderSide: const BorderSide(
+                      color: AppColors.primary_color,
+                      width: 2,
+                    ),
+                  ),
                 ),
+                onSubmitted: _isLoading ? null : (_) => _sendMessage(),
               ),
             ),
             const SizedBox(width: 8),
             IconButton(
               onPressed: _isLoading ? null : _toggleListening,
-              icon: Icon(_isListening ? Icons.mic : Icons.mic_none, color: _isListening ? Colors.red : null),
+              icon: Icon(
+                _isListening ? Icons.mic : Icons.mic_none,
+                color: _isListening ? Colors.red : AppColors.primary_color,
+              ),
             ),
             IconButton.filled(
-              onPressed: _isLoading ? null : () => _sendMessage(),
-              icon: _isLoading ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.send_rounded),
+              style: IconButton.styleFrom(
+                backgroundColor: AppColors.primary_color,
+              ),
+              onPressed: _isLoading ? null : _sendMessage,
+              icon: const Icon(Icons.send_rounded, color: Colors.white),
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _SendingDots extends StatefulWidget {
+  const _SendingDots();
+  @override
+  State<_SendingDots> createState() => _SendingDotsState();
+}
+
+class _SendingDotsState extends State<_SendingDots>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _ctrl;
+  int _dotCount = 1;
+
+  @override
+  void initState() {
+    super.initState();
+    _ctrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 600),
+    )..addListener(() {
+        setState(() => _dotCount = (_ctrl.value * 3).floor() + 1);
+      });
+    _ctrl.repeat();
+  }
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      '.' * _dotCount,
+      style: const TextStyle(
+        color: Colors.white,
+        fontSize: 22,
+        fontWeight: FontWeight.bold,
+        letterSpacing: 2,
       ),
     );
   }
@@ -370,10 +430,46 @@ class _MessageBubble extends StatelessWidget {// Affiché pour chaque message de
   }
 }
 
-class _TypingDots extends StatelessWidget {
+class _TypingDots extends StatefulWidget {
   const _TypingDots();
   @override
+  State<_TypingDots> createState() => _TypingDotsState();
+}
+
+class _TypingDotsState extends State<_TypingDots>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _ctrl;
+
+  @override
+  void initState() {
+    super.initState();
+    _ctrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 900),
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return const Text('...');
+    return AnimatedBuilder(
+      animation: _ctrl,
+      builder: (_, __) {
+        int dots = (_ctrl.value * 3).floor() + 1;
+        return Text(
+          '\u2022' * dots + ' ' * (3 - dots),
+          style: const TextStyle(
+            fontSize: 20,
+            color: AppColors.primary_color,
+            letterSpacing: 4,
+          ),
+        );
+      },
+    );
   }
 }

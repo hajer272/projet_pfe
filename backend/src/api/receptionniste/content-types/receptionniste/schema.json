@@ -1,0 +1,65 @@
+﻿{
+  "kind": "collectionType",
+  "collectionName": "receptionists",
+  "info": {
+    "singularName": "receptionniste",
+    "pluralName": "receptionnistes",
+    "displayName": "Réceptionniste"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "telephone": {
+      "type": "string",
+      "columnName": "phone"
+    },
+    "quart_travail": {
+      "type": "enumeration",
+      "enum": [
+        "matin",
+        "apres-midi",
+        "plein"
+      ],
+      "columnName": "shift"
+    },
+    "adresse": {
+      "type": "string",
+      "columnName": "address"
+    },
+    "departement": {
+      "type": "string",
+      "columnName": "department"
+    },
+    "statut": {
+      "type": "string",
+      "columnName": "status"
+    },
+    "note": {
+      "type": "decimal",
+      "columnName": "rating"
+    },
+    "specialite": {
+      "type": "string",
+      "columnName": "specialty"
+    },
+    "horaire": {
+      "type": "string",
+      "columnName": "schedule"
+    },
+    "user": {
+      "type": "relation",
+      "relation": "oneToOne",
+      "target": "plugin::users-permissions.user",
+      "columnName": "user"
+    },
+    "categorie": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::categorie.categorie",
+      "inversedBy": "receptionnistes",
+      "columnName": "category"
+    }
+  }
+}

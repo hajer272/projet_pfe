@@ -17,6 +17,18 @@
     "allergies": {
       "type": "text"
     },
+    "ordonnance": {
+      "type": "text"
+    },
+    "analyses": {
+      "type": "text"
+    },
+    "radios": {
+      "type": "text"
+    },
+    "medicaments": {
+      "type": "text"
+    },
     "patient": {
       "type": "relation",
       "relation": "oneToOne",

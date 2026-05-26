@@ -10,10 +10,15 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:projet_pfe/main.dart';
 
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:projet_pfe/core/utils/shared_prefs.dart';
+
 void main() {
   testWidgets('Counter increments smoke test', (WidgetTester tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final sharedPrefs = SharedPrefs();
     // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+    await tester.pumpWidget(MyApp(sharedPrefs: sharedPrefs));
 
     // Verify that our counter starts at 0.
     expect(find.text('0'), findsOneWidget);

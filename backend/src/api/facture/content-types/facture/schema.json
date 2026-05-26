@@ -27,12 +27,6 @@
       "relation": "manyToOne",
       "target": "api::patient.patient",
       "inversedBy": "facture"
-    },
-    "paiement": {
-      "type": "relation",
-      "relation": "oneToOne",
-      "target": "api::paiement.paiement",
-      "inversedBy": "facture"
     }
   }
 }

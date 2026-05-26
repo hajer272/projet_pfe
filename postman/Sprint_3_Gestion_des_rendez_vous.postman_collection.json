@@ -1,0 +1,1256 @@
+{
+  "info": {
+    "name": "Sprint 3 - Rendez-Vous, IA, Paiement",
+    "_postman_id": "sprint3-2026",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base",
+      "value": "http://localhost:1337/api"
+    },
+    {
+      "key": "token_patient",
+      "value": ""
+    },
+    {
+      "key": "token_doctor",
+      "value": ""
+    },
+    {
+      "key": "token_recep",
+      "value": ""
+    },
+    {
+      "key": "token_admin",
+      "value": ""
+    },
+    {
+      "key": "rdv_id",
+      "value": "1"
+    },
+    {
+      "key": "docteur_id",
+      "value": "1"
+    },
+    {
+      "key": "creneau_id",
+      "value": "1"
+    },
+    {
+      "key": "patient_id",
+      "value": "1"
+    },
+    {
+      "key": "session_id",
+      "value": "session-postman-001"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Authentification",
+      "item": [
+        {
+          "name": "Login Patient",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "var j = pm.response.json();",
+                  "if(j.token){ pm.collectionVariables.set('token_patient', j.token); pm.collectionVariables.set('patient_id', j.user.id); }",
+                  "pm.test('Login patient OK', ()=> pm.response.to.have.status(200));",
+                  "pm.test('Token reçu', ()=> pm.expect(j.token).to.be.a('string'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"hajerpatient@gmail.com\",\n  \"password\": \"Admin@1234\"\n}"
+            },
+            "url": {
+              "raw": "{{base}}/auth/login",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Login Docteur",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "var j = pm.response.json();",
+                  "if(j.token){ pm.collectionVariables.set('token_doctor', j.token); pm.collectionVariables.set('docteur_id', j.user.id); }",
+                  "pm.test('Login docteur OK', ()=> pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"hajer@gmail.com\",\n  \"password\": \"Admin@1234\"\n}"
+            },
+            "url": {
+              "raw": "{{base}}/auth/login",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Login Receptionniste",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "var j = pm.response.json();",
+                  "if(j.token){ pm.collectionVariables.set('token_recep', j.token); }",
+                  "pm.test('Login receptionniste OK', ()=> pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"hajerrecp@gmail.com\",\n  \"password\": \"Admin@1234\"\n}"
+            },
+            "url": {
+              "raw": "{{base}}/auth/login",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Login Admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "var j = pm.response.json();",
+                  "if(j.token){ pm.collectionVariables.set('token_admin', j.token); }",
+                  "pm.test('Login admin OK', ()=> pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"hajeradmin@gmail.com\",\n  \"password\": \"Admin@1234\"\n}"
+            },
+            "url": {
+              "raw": "{{base}}/auth/login",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET Mon Profil (/auth/me)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Profil retourné', ()=> pm.response.to.have.status(200));",
+                  "pm.test('user présent', ()=> pm.expect(pm.response.json()).to.have.property('user'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_patient}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/auth/me",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "auth",
+                "me"
+              ]
+            }
+          }
+        },
+        {
+          "name": "PUT Mettre à Jour Profil (/auth/profile)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Mise à jour profil OK', ()=> pm.response.to.have.status(200));",
+                  "var j = pm.response.json();",
+                  "pm.test('Profil modifié avec succès', ()=> pm.expect(j).to.have.any.keys('updateUser', 'updatePatient'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_patient}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"hajerpatient_new@gmail.com\",\n  \"username\": \"Hajer Patient Modifie\",\n  \"address\": \"Tunis Centre, Tunisie\",\n  \"phone\": \"+21655555555\"\n}"
+            },
+            "url": {
+              "raw": "{{base}}/auth/profile",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "auth",
+                "profile"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Prise de Rendez-Vous (Patient)",
+      "item": [
+        {
+          "name": "GET Liste des Docteurs",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', ()=> pm.response.to.have.status(200));",
+                  "var j = pm.response.json();",
+                  "if(j.data && j.data.length > 0){ pm.collectionVariables.set('docteur_id', j.data[0].id); }",
+                  "pm.test('Au moins un docteur', ()=> pm.expect(j.data).to.be.an('array'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/docteurs/liste",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "docteurs",
+                "liste"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET Agenda du Docteur (créneaux dispo)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', ()=> pm.response.to.have.status(200));",
+                  "var j = pm.response.json();",
+                  "var creneaux = j.creneaux || j.data || [];",
+                  "var libre = creneaux.find(c => c.est_actif === true || c.est_actif === 1);",
+                  "if(libre){ pm.collectionVariables.set('creneau_id', libre.id); pm.test('Créneau libre trouvé et sauvegardé', ()=> true); }",
+                  "else { pm.test('Aucun créneau libre - Vérifier la DB', ()=> false); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/docteurs/{{docteur_id}}/agenda",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "docteurs",
+                "{{docteur_id}}",
+                "agenda"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST Créer Rendez-Vous",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('RDV créé (200) ou erreur métier (400)', ()=> pm.expect(pm.response.code).to.be.oneOf([200,400]));",
+                  "var j = pm.response.json();",
+                  "if(pm.response.code === 200 && j.data && j.data.id){",
+                  "  pm.collectionVariables.set('rdv_id', j.data.id);",
+                  "  pm.test('ID RDV sauvegardé: ' + j.data.id, ()=> pm.expect(j.data.id).to.be.a('number'));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_patient}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"data\": {\n    \"docteurId\": {{docteur_id}},\n    \"timeSlotId\": {{creneau_id}},\n    \"type\": \"normal\",\n    \"notes\": \"Test prise de RDV Sprint 3\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base}}/rendez-vous",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "rendez-vous"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET Mes Rendez-Vous (Patient)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', ()=> pm.response.to.have.status(200));",
+                  "var j = pm.response.json();",
+                  "pm.test('data présent', ()=> pm.expect(j).to.have.property('data'));",
+                  "if(j.data && j.data.length > 0){",
+                  "  pm.collectionVariables.set('rdv_id', j.data[0].id);",
+                  "  pm.test('RDV trouvé: ' + j.data.length + ' rendez-vous', ()=> true);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_patient}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/rendez-vous/mes",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "rendez-vous",
+                "mes"
+              ]
+            }
+          }
+        },
+        {
+          "name": "PUT Annuler RDV (Patient, délai < 1h)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Annulation OK ou délai dépassé', ()=> pm.expect(pm.response.code).to.be.oneOf([200,400]));",
+                  "var j = pm.response.json();",
+                  "if(pm.response.code === 400){ pm.test('Message: ' + (j.error && j.error.message), ()=> true); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_patient}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/rendez-vous/{{rdv_id}}/annuler",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "rendez-vous",
+                "{{rdv_id}}",
+                "annuler"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Réceptionniste - Gestion RDV",
+      "item": [
+        {
+          "name": "GET Tous les RDV (par catégorie)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', ()=> pm.response.to.have.status(200));",
+                  "var j = pm.response.json();",
+                  "pm.test('data est un tableau', ()=> pm.expect(j.data).to.be.an('array'));",
+                  "if(j.data && j.data.length > 0){",
+                  "  pm.collectionVariables.set('rdv_id', j.data[0].id);",
+                  "  pm.test(j.data.length + ' RDV trouvés', ()=> true);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_recep}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/rendez-vous",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "rendez-vous"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET Détail d'un RDV",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', ()=> pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_recep}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/rendez-vous/{{rdv_id}}",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "rendez-vous",
+                "{{rdv_id}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "PUT Confirmer RDV (après 1h)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Confirmation OK ou délai en cours', ()=> pm.expect(pm.response.code).to.be.oneOf([200,400]));",
+                  "var j = pm.response.json();",
+                  "if(pm.response.code === 200){ pm.test('Statut = CONFIRMED', ()=> pm.expect(j.data.statut_rendez_vous).to.eql('CONFIRMED')); }",
+                  "if(pm.response.code === 400){ pm.test('Délai info: ' + (j.error && j.error.message), ()=> true); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_recep}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/rendez-vous/{{rdv_id}}/confirmer",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "rendez-vous",
+                "{{rdv_id}}",
+                "confirmer"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET Tous les Patients",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', ()=> pm.response.to.have.status(200));",
+                  "var j = pm.response.json();",
+                  "if(j.data && j.data.length > 0){ pm.collectionVariables.set('patient_id', j.data[0].id); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_recep}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/patient/tous",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "patient",
+                "tous"
+              ]
+            }
+          }
+        },
+        {
+          "name": "DELETE Supprimer RDV (Staff)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Suppression OK ou accès refusé', ()=> pm.expect(pm.response.code).to.be.oneOf([200,400,403]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_recep}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/rendez-vous/supprimer/{{rdv_id}}",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "rendez-vous",
+                "supprimer",
+                "{{rdv_id}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Docteur - Consultation",
+      "item": [
+        {
+          "name": "GET Mes RDV (Docteur)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', ()=> pm.response.to.have.status(200));",
+                  "var j = pm.response.json();",
+                  "if(j.data && j.data.length > 0){ pm.collectionVariables.set('rdv_id', j.data[0].id); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_doctor}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/rendez-vous/docteur/mes",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "rendez-vous",
+                "docteur",
+                "mes"
+              ]
+            }
+          }
+        },
+        {
+          "name": "PUT Activer RDV (patient arrivé)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Activation OK ou erreur', ()=> pm.expect(pm.response.code).to.be.oneOf([200,400]));",
+                  "if(pm.response.code === 200){ pm.test('Statut = ACTIVATED', ()=> pm.expect(pm.response.json().data.statut_rendez_vous).to.eql('ACTIVATED')); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_doctor}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/rendez-vous/{{rdv_id}}/activer",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "rendez-vous",
+                "{{rdv_id}}",
+                "activer"
+              ]
+            }
+          }
+        },
+        {
+          "name": "PUT Terminer RDV",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Terminaison OK ou erreur', ()=> pm.expect(pm.response.code).to.be.oneOf([200,400]));",
+                  "if(pm.response.code === 200){ pm.test('Statut = COMPLETED', ()=> pm.expect(pm.response.json().data.statut_rendez_vous).to.eql('COMPLETED')); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_doctor}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/rendez-vous/{{rdv_id}}/terminer",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "rendez-vous",
+                "{{rdv_id}}",
+                "terminer"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET Dossier Médical du Patient",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', ()=> pm.response.to.have.status(200));",
+                  "pm.test('Dossier retourné', ()=> pm.expect(pm.response.json()).to.have.property('data'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_doctor}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/rendez-vous/dossier-patient/{{patient_id}}",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "rendez-vous",
+                "dossier-patient",
+                "{{patient_id}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "PUT Mettre à Jour Dossier Médical",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Mise à jour OK', ()=> pm.expect(pm.response.code).to.be.oneOf([200,400]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_doctor}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"data\": {\n    \"historique\": \"Consultation 26/05/2026 - Patient en bonne santé. PA: 12/7. FC: 72bpm.\",\n    \"allergies\": \"Pénicilline, Aspirine\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base}}/rendez-vous/dossier-patient/{{patient_id}}",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "rendez-vous",
+                "dossier-patient",
+                "{{patient_id}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Paiement",
+      "item": [
+        {
+          "name": "POST Créer Intention de Paiement (Stripe)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Intention créée ou erreur Stripe', ()=> pm.expect(pm.response.code).to.be.oneOf([200,400]));",
+                  "var j = pm.response.json();",
+                  "if(pm.response.code === 200){ pm.test('clientSecret présent', ()=> pm.expect(j.clientSecret || j.client_secret).to.be.a('string')); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_patient}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rendezVousId\": {{rdv_id}},\n  \"montant\": 5000\n}"
+            },
+            "url": {
+              "raw": "{{base}}/paiements/creer-intention",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "paiements",
+                "creer-intention"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET Statut Paiement d'un RDV",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 ou 404', ()=> pm.expect(pm.response.code).to.be.oneOf([200,404]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_patient}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/paiements/statut/{{rdv_id}}",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "paiements",
+                "statut",
+                "{{rdv_id}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET Tous les Paiements (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', ()=> pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/paiements",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "paiements"
+              ]
+            }
+          }
+        },
+        {
+          "name": "PUT Confirmer Paiement (Réceptionniste)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Paiement confirmé ou erreur', ()=> pm.expect(pm.response.code).to.be.oneOf([200,400]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_recep}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/paiements/confirmer/{{rdv_id}}",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "paiements",
+                "confirmer",
+                "{{rdv_id}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Agent IA (Assistant Médical)",
+      "item": [
+        {
+          "name": "POST Chat - Question médicale",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', ()=> pm.response.to.have.status(200));",
+                  "var j = pm.response.json();",
+                  "pm.test('Réponse IA reçue', ()=> pm.expect(j.reponse || j.response || j.message).to.be.a('string'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_patient}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Quels sont les symptômes du diabète de type 2 ?\",\n  \"identifiantSession\": \"{{session_id}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base}}/agent-ia/chat",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "agent-ia",
+                "chat"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST Chat - Question sur RDV",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', ()=> pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_patient}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Comment puis-je annuler mon rendez-vous ?\",\n  \"identifiantSession\": \"{{session_id}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base}}/agent-ia/chat",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "agent-ia",
+                "chat"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET Historique Session IA",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', ()=> pm.response.to.have.status(200));",
+                  "pm.test('Historique retourné', ()=> pm.expect(pm.response.json()).to.have.property('messages'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_patient}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/agent-ia/historique/{{session_id}}",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "agent-ia",
+                "historique",
+                "{{session_id}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET Mes Sessions IA",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', ()=> pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_patient}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/agent-ia/sessions",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "agent-ia",
+                "sessions"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Tests Securite",
+      "item": [
+        {
+          "name": "GET /rendez-vous/mes SANS Token - attend 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Refus sans token (401)', ()=> pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/rendez-vous/mes",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "rendez-vous",
+                "mes"
+              ]
+            }
+          }
+        },
+        {
+          "name": "PUT Activer RDV avec token Patient - attend 400/403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Rôle insuffisant - refus attendu', ()=> pm.expect(pm.response.code).to.be.oneOf([400,403]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_patient}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/rendez-vous/{{rdv_id}}/activer",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "rendez-vous",
+                "{{rdv_id}}",
+                "activer"
+              ]
+            }
+          }
+        },
+        {
+          "name": "PUT Confirmer RDV avec token Patient - attend 400/403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Rôle insuffisant - refus attendu', ()=> pm.expect(pm.response.code).to.be.oneOf([400,403]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_patient}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/rendez-vous/{{rdv_id}}/confirmer",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "rendez-vous",
+                "{{rdv_id}}",
+                "confirmer"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

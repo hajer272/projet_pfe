@@ -1,15 +1,15 @@
 import 'package:dio/dio.dart';
-import 'package:flutter/foundation.dart';
+import 'package:flutter/foundation.dart';//Donne accès à kIsWeb
 
 class ApiService {
-  // ✅ Singleton : une seule instance partagée partout
+  //Singleton : une seule instance partagée partout
   static final ApiService _instance = ApiService._internal();
   factory ApiService() => _instance;
 
   late final Dio _dio;
   Dio get dio => _dio;
 
-  String get hostUrl {
+  String get hostUrl {//retourne sans /api
     if (kIsWeb) return 'http://localhost:1337';
     return 'http://192.168.1.12:1337';
   }
@@ -19,7 +19,7 @@ class ApiService {
     return 'http://192.168.1.12:1337/api';
   }
 
-  // ✅ Constructeur privé appelé une seule fois
+  //Constructeur privé appelé une seule fois
   ApiService._internal() {
     final String baseUrl = _getBaseUrl();
     print("DEBUG: API Base URL is set to: $baseUrl");
@@ -33,13 +33,12 @@ class ApiService {
       ),
     );
 
-    _dio.interceptors.add(
+    _dio.interceptors.add(//Intercepteur pour logger les requêtes et réponses
       InterceptorsWrapper(
         onRequest: (options, handler) {
           print("REQUEST: ${options.method} ${options.path}");
-          // ✅ Log du token pour debug
           final auth = options.headers['Authorization'];
-          print("🔑 Token présent : ${auth != null ? 'OUI' : 'NON ❌'}");
+          print("Token présent : ${auth != null ? 'OUI' : 'NON'}");
           return handler.next(options);
         },
         onResponse: (response, handler) {
@@ -54,16 +53,17 @@ class ApiService {
     );
   }
 
-  // ✅ Appelé une fois après login, persisté partout
+  //Appelé une fois après login, persisté partout
+  //Ajoute automatiquement à tous les headers des futures requêtes
   void setToken(String token) {
     _dio.options.headers['Authorization'] = 'Bearer $token';
-    print("✅ Token JWT enregistré dans ApiService");
+    print("Token JWT enregistré dans ApiService");
   }
 
-  // ✅ Pour logout
+  //Pour logout bech tssir suppression l token
   void clearToken() {
     _dio.options.headers.remove('Authorization');
-    print("🔓 Token supprimé");
+    print("Token supprimé");
   }
 
   Future<Response> get(String url) async => await _dio.get(url);

@@ -19,7 +19,7 @@ class ForgetPasswordButton extends StatelessWidget {
           );
         },
         child: const Text(
-          "Forget Password?",
+          "Mot de passe oublié ?",
           style: TextStyle(
             color: AppColors.primary_color,
             fontWeight: FontWeight.bold,

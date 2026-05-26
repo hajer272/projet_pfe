@@ -1,28 +1,28 @@
 class Patient {
-  final int id;
-  final String? nom;//? yaani ynajm ukoun null
+  final String id;
+  final String? nom;
   final String? firebaseUid;
   final String? fcmToken;
-  final String? phone;
-  final String? address;
+  final String? telephone;
+  final String? adresse;
 
   Patient({
     required this.id,
     this.nom,
     this.firebaseUid,
     this.fcmToken,
-    this.phone,
-    this.address,
+    this.telephone,
+    this.adresse,
   });
 
   factory Patient.fromJson(Map<String, dynamic> json) {
     return Patient(
-      id: json['id'],
+      id: json['id'].toString(),
       nom: json['nom'],
       firebaseUid: json['firebaseUid'],
       fcmToken: json['fcmToken'],
-      phone: json['phone'],
-      address: json['address'],
+      telephone: json['telephone'] ?? json['phone'],
+      adresse: json['adresse'] ?? json['address'],
     );
   }
 }

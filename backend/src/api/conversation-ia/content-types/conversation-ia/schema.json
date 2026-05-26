@@ -1,0 +1,60 @@
+﻿{
+  "kind": "collectionType",
+  "collectionName": "ai_conversations",
+  "info": {
+    "singularName": "conversation-ia",
+    "pluralName": "conversations-ia",
+    "displayName": "Conversation IA"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "identifiant_session": {
+      "type": "string",
+      "required": true,
+      "columnName": "sessionId"
+    },
+    "question": {
+      "type": "text",
+      "required": true
+    },
+    "reponse": {
+      "type": "text",
+      "required": true,
+      "columnName": "answer"
+    },
+    "contexte_base_donnees_utilise": {
+      "type": "boolean",
+      "default": false,
+      "columnName": "usedDatabaseContext"
+    },
+    "type_contexte": {
+      "type": "string",
+      "default": "none",
+      "columnName": "contextType"
+    },
+    "modele": {
+      "type": "string",
+      "columnName": "model"
+    },
+    "jetons_utilises": {
+      "type": "integer",
+      "columnName": "tokensUsed"
+    },
+    "user": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "plugin::users-permissions.user",
+      "columnName": "user"
+    },
+    "session_ia": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::session-ia.session-ia",
+      "inversedBy": "conversations_ia",
+      "columnName": "ai_session"
+    }
+  }
+}

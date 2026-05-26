@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:projet_pfe/core/constants/app_colors.dart';
-import 'package:projet_pfe/services/chat/firebase_chat_service.dart';
+import 'package:provider/provider.dart';
+import 'package:projet_pfe/providers/chat_provider.dart';
 import 'package:projet_pfe/views/chat/patient_doctor_chat_screen.dart';
 
 class ConversationsListView extends StatefulWidget {
@@ -19,10 +20,10 @@ class ConversationsListView extends StatefulWidget {
 }
 
 class _ConversationsListViewState extends State<ConversationsListView> {
-  final FirebaseChatService _chatService = FirebaseChatService();
 
   @override
   Widget build(BuildContext context) {
+    print("DEBUG: Loading conversations for userId=${widget.userId}, isDoctor=${widget.isDoctor}");
     return Scaffold(
       appBar: AppBar(
         title: const Text("Mes Discussions", style: TextStyle(fontWeight: FontWeight.bold)),
@@ -30,7 +31,7 @@ class _ConversationsListViewState extends State<ConversationsListView> {
         foregroundColor: Colors.white,
       ),
       body: StreamBuilder<QuerySnapshot>(
-        stream: _chatService.getMyConversations(widget.userId, isDoctor: widget.isDoctor),
+        stream: context.read<ChatProvider>().getMyConversations(widget.userId, isDoctor: widget.isDoctor),
         builder: (context, snapshot) {
           if (snapshot.hasError) {
             return Center(child: Text("Erreur de chargement: ${snapshot.error}"));
@@ -42,6 +43,7 @@ class _ConversationsListViewState extends State<ConversationsListView> {
           final docs = snapshot.data?.docs ?? [];
 
           if (docs.isEmpty) {
+            print("DEBUG: No conversations found in Firestore for userId=${widget.userId}");
             return Center(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -49,6 +51,12 @@ class _ConversationsListViewState extends State<ConversationsListView> {
                   Icon(Icons.chat_bubble_outline, size: 80, color: Colors.grey.shade300),
                   const SizedBox(height: 15),
                   const Text("Aucune discussion pour le moment", style: TextStyle(color: Colors.grey)),
+                  const SizedBox(height: 10),
+                  const Text(
+                    "Les discussions apparaissent ici une fois la consultation activée.",
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 12, color: Colors.grey),
+                  ),
                 ],
               ),
             );
@@ -76,7 +84,9 @@ class _ConversationsListViewState extends State<ConversationsListView> {
                   ),
                 ),
                 title: Text(
-                  widget.isDoctor ? (displayName ?? "Patient") : "Dr. ${displayName ?? "Médecin"}",
+                  widget.isDoctor 
+                    ? (displayName ?? "Patient") 
+                    : (displayName != null && displayName.startsWith("Dr.") ? displayName : "Dr. ${displayName ?? "Médecin"}"),
                   style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
                 subtitle: Text(
@@ -94,8 +104,10 @@ class _ConversationsListViewState extends State<ConversationsListView> {
                     MaterialPageRoute(
                       builder: (context) => PatientDoctorChatScreen(
                         conversationId: convId,
-                        senderId: widget.userId,
-                        receiverName: widget.isDoctor ? (displayName ?? "Patient") : "Dr. ${displayName ?? "Médecin"}",
+                        senderId: widget.isDoctor ? "D_${widget.userId}" : "P_${widget.userId}",
+                        receiverName: widget.isDoctor 
+                          ? (displayName ?? "Patient") 
+                          : (displayName != null && displayName.startsWith("Dr.") ? displayName : "Dr. ${displayName ?? "Médecin"}"),
                       ),
                     ),
                   );

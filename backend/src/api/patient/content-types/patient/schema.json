@@ -11,25 +11,27 @@
   },
   "pluginOptions": {},
   "attributes": {
-    "address": {
+    "adresse": {
       "type": "string",
-      "required": true
+      "columnName": "address"
     },
-    "phone": {
+    "telephone": {
       "type": "string",
-      "required": true
+      "columnName": "phone"
     },
     "user": {
       "type": "relation",
       "relation": "oneToOne",
       "target": "plugin::users-permissions.user",
-      "mappedBy": "patient"
+      "mappedBy": "patient",
+      "columnName": "user"
     },
-    "appointments": {
+    "rendez_vous": {
       "type": "relation",
       "relation": "oneToMany",
-      "target": "api::appointment.appointment",
-      "mappedBy": "patient"
+      "target": "api::rendez-vous.rendez-vous",
+      "mappedBy": "patient",
+      "columnName": "appointments"
     },
     "dossier_medical": {
       "type": "relation",
@@ -43,14 +45,23 @@
       "target": "api::facture.facture",
       "mappedBy": "patient"
     },
-    "firebaseUid": {
-      "type": "string"
+    "firebase_uid": {
+      "type": "string",
+      "columnName": "firebaseUid"
     },
-    "fcmToken": {
-      "type": "string"
+    "token_fcm": {
+      "type": "string",
+      "columnName": "fcmToken"
     },
     "nom": {
       "type": "string"
+    },
+    "avis": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::avis.avis",
+      "mappedBy": "patient",
+      "columnName": "reviews"
     }
   }
 }

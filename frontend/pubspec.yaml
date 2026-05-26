@@ -34,25 +34,33 @@ dependencies:
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
-  smooth_page_indicator: ^2.0.1
-  dio : ^5.3.2
+  smooth_page_indicator: ^1.1.0 # pour les indicateurs de page
+  dio : ^5.3.2 # pour les requetes http
 
 
   google_sign_in: ^6.1.0
 
   http: ^1.2.0
 
-  uuid: ^4.3.3
+  uuid: ^4.3.3 # pour générer des identifiants uniques
 
 
-  speech_to_text: ^7.0.0
+  speech_to_text: ^7.0.0 # pour la reconnaissance vocale
   permission_handler: ^11.3.0
   shared_preferences: ^2.5.5
-  
+  provider: ^6.1.2 # pour la gestion de l'état
+  flutter_stripe: ^11.1.0 # pour les paiements avec Stripe
   # Firebase
   firebase_core: ^3.11.0
-  cloud_firestore: ^5.6.3
+  cloud_firestore: ^5.6.3 # pour la base de données en temps réel
   firebase_auth: ^5.5.1
+  firebase_messaging: ^15.2.10 # pour les notifications push
+
+  # PDF Generation
+  pdf: ^3.10.7
+  printing: ^5.11.0 # pour imprimer les PDF
+  path_provider: ^2.1.2 # pour accéder au système de fichiers
+  intl: ^0.19.0
 
 dev_dependencies:
   flutter_test:

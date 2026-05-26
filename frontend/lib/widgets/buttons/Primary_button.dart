@@ -3,30 +3,46 @@ import 'package:flutter/material.dart';
 import 'package:projet_pfe/core/constants/app_colors.dart';
 
 class PrimaryButton extends StatelessWidget {
-  final String text;//texte du bouton
-  final VoidCallback onPressed;//fonction à exécuter lorsque le bouton est pressé
+  final String text;
+  final VoidCallback onPressed;
+  final bool isLoading; // Ajout de la propriété isLoading
 
   const PrimaryButton({
-    Key? key, required this.text, required this.onPressed}) : super(key: key);//constructeur pour initialiser les propriétés du bouton
+    Key? key,
+    required this.text,
+    required this.onPressed,
+    this.isLoading = false, // Par défaut à false
+  }) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
     return ElevatedButton(
-       style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.primary_color, // Couleur de fond du bouton
-          padding: const EdgeInsets.only(left: 25,right: 25),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8), // Bordure arrondie du bouton
-          ),
+      style: ElevatedButton.styleFrom(
+        backgroundColor: AppColors.primary_color,
+        minimumSize: const Size(double.infinity, 55),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(17),
         ),
-      onPressed: onPressed,// Associer la fonction onPressed au bouton
-       child:
-        Text(text,
-         style: TextStyle(
-          fontSize: 16,
-           color: AppColors.secondary_color),));//style du texte du bouton
-       
-      
+        elevation: 0,
+      ),
+      // Si isLoading est vrai, on désactive le bouton en passant null à onPressed
+      onPressed: isLoading ? null : onPressed,
+      child: isLoading
+          ? const SizedBox(
+              height: 20,
+              width: 20,
+              child: CircularProgressIndicator(
+                color: Colors.white,
+                strokeWidth: 2,
+              ),
+            )
+          : Text(
+              text,
+              style: const TextStyle(
+                fontSize: 16,
+                color: AppColors.secondary_color,
+              ),
+            ),
+    );
   }
-
 }

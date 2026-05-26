@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:projet_pfe/core/constants/app_colors.dart';
 import 'package:projet_pfe/core/service/api_service.dart';
-import 'package:projet_pfe/models/Category/category_model.dart';
-import 'package:projet_pfe/services/doctor/doctor_service.dart';
+import 'package:projet_pfe/models/Categorie/categorie_model.dart';
+import 'package:projet_pfe/services/docteur/docteur_service.dart';
 import 'package:projet_pfe/views/patient/doctor_booking_view.dart';
 
 class CategoryDetailView extends StatelessWidget {
-  final CategoryModel category;
+  final CategorieModel category;
 
   const CategoryDetailView({super.key, required this.category});
 
@@ -33,7 +33,7 @@ class CategoryDetailView extends StatelessWidget {
             backgroundColor: AppColors.primary_color,
             flexibleSpace: FlexibleSpaceBar(
               title: Text(
-                category.name,
+                category.nom,
                 style: const TextStyle(
                   color: Colors.white,
                   fontWeight: FontWeight.bold,
@@ -107,7 +107,7 @@ class CategoryDetailView extends StatelessWidget {
                   ),
                   const SizedBox(height: 15),
                   FutureBuilder<List<dynamic>>(
-                    future: DoctorService().getDoctorsByCategory(category.id),
+                    future: DocteurService().getDocteursParCategorie(category.id),
                     builder: (context, snapshot) {
                       if (snapshot.connectionState == ConnectionState.waiting) {
                         return const Center(child: CircularProgressIndicator());
@@ -134,13 +134,13 @@ class CategoryDetailView extends StatelessWidget {
                               leading: CircleAvatar(
                                 radius: 30,
                                 backgroundColor: AppColors.primary_color.withOpacity(0.1),
-                                backgroundImage: doc['photo_profile'] != null 
-                                  ? NetworkImage(_formatUrl(doc['photo_profile']['url'], hostUrl)) 
+                                backgroundImage: doc['photo_profil'] != null 
+                                  ? NetworkImage(_formatUrl(doc['photo_profil'] is Map ? doc['photo_profil']['url'] : doc['photo_profil'], hostUrl)) 
                                   : null,
-                                child: doc['photo_profile'] == null ? const Icon(Icons.person) : null,
+                                child: doc['photo_profil'] == null ? const Icon(Icons.person) : null,
                               ),
                               title: Text("Dr. ${doc['nom'] ?? 'Nom inconnu'}", style: const TextStyle(fontWeight: FontWeight.bold)),
-                              subtitle: Text(doc['speciality'] ?? category.name),
+                              subtitle: Text(doc['specialite'] ?? category.nom),
                               trailing: ElevatedButton(
                                 onPressed: () {
                                   Navigator.push(
@@ -177,7 +177,7 @@ class CategoryDetailView extends StatelessWidget {
 
                   const SizedBox(height: 30),
                   
-                  if (category.gallery.isNotEmpty) ...[
+                  if (category.galerie.isNotEmpty) ...[
                     const Text(
                       "Galerie de Spécialité",
                       style: TextStyle(
@@ -196,9 +196,9 @@ class CategoryDetailView extends StatelessWidget {
                         mainAxisSpacing: 10,
                         childAspectRatio: 1.2,
                       ),
-                      itemCount: category.gallery.length,
+                      itemCount: category.galerie.length,
                       itemBuilder: (context, index) {
-                        final galleryUrl = _formatUrl(category.gallery[index], hostUrl);
+                        final galleryUrl = _formatUrl(category.galerie[index], hostUrl);
                         return ClipRRect(
                           borderRadius: BorderRadius.circular(15),
                           child: Image.network(

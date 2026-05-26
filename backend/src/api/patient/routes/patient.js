@@ -2,33 +2,33 @@ module.exports = {
   routes: [
     {
       method: 'POST',
-      path: '/patient/register',
+      path: '/patient/inscription',
       handler: 'patient.registerPatient',
       config: {
-        auth: false, // Permet un accès complètement public
+        auth: false,
       },
     },
     {
       method: 'PUT',
-      path: '/patient/update/:id',
+      path: '/patient/modifier/:id',
       handler: 'patient.updatePatientProfile',
       config: {
         auth: false,
-        policies: ['global::authMiddleware', 'global::isPatient'],
+        policies: ['global::authMiddleware', 'global::isClinicStaff'],
       },
     },
     {
       method: 'DELETE',
-      path: '/patient/delete/:id',
+      path: '/patient/supprimer/:id',
       handler: 'patient.deletePatientProfile',
       config: {
         auth: false,
-        policies: ['global::authMiddleware', 'global::isPatient'],
+        policies: ['global::authMiddleware', 'global::isClinicStaff'],
       },
     },
     {
       method: 'GET',
-      path: '/patients/me',
+      path: '/patients/moi',
       handler: 'patient.me',
       config: {
         auth: false,
@@ -37,11 +37,10 @@ module.exports = {
     },
     {
       method: 'GET',
-      path: '/patient/all',
+      path: '/patient/tous',
       handler: 'patient.getAllPatients',
       config: {
         auth: false,
-        policies: ['global::authMiddleware', 'global::isPatient'],
       },
     },
   ],

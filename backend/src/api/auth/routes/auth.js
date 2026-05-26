@@ -58,6 +58,15 @@ module.exports = {
     auth: { scope: [] }, // JWT requis
     policies:['global::authMiddleware']
   }
+},
+{
+  method: 'DELETE',
+  path: '/auth/delete-account',
+  handler: 'auth.deleteAccount',
+  config: {
+    auth: { scope: [] }, // JWT requis
+    policies:['global::authMiddleware']
+  }
 }
 
 

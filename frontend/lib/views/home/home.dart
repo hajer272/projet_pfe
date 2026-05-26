@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:projet_pfe/core/constants/app_colors.dart';
 import 'package:projet_pfe/core/constants/app_strings.dart';
-import 'package:projet_pfe/models/Category/category_model.dart';
-import 'package:projet_pfe/services/category/category_service.dart';
+import 'package:projet_pfe/models/Categorie/categorie_model.dart';
 import 'package:projet_pfe/widgets/cards/category_card.dart';
 import 'package:projet_pfe/widgets/lists/doctor_list.dart';
 import 'package:projet_pfe/views/home/all_categories.dart';
 import 'package:projet_pfe/views/home/categories.dart';
+import 'package:provider/provider.dart';
+import 'package:projet_pfe/providers/categorie_provider.dart';
+import 'package:projet_pfe/providers/docteur_provider.dart';
 
 class Home extends StatefulWidget {
   const Home({super.key});
@@ -16,13 +18,23 @@ class Home extends StatefulWidget {
 }
 
 class _HomeState extends State<Home> {
-  final CategoryService _categoryService = CategoryService();
-  late Future<List<CategoryModel>> _categoriesFuture;
+  final TextEditingController _searchController = TextEditingController();
+  String _searchQuery = "";
+  bool hasNewNotifications = true; 
 
   @override
   void initState() {
     super.initState();
-    _categoriesFuture = _categoryService.getCategories();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<CategorieProvider>().fetchCategories();
+      context.read<DocteurProvider>().fetchDocteurs();
+    });
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
   }
 
   @override
@@ -32,9 +44,8 @@ class _HomeState extends State<Home> {
       body: SafeArea(
         child: RefreshIndicator(
           onRefresh: () async {
-            setState(() {
-              _categoriesFuture = _categoryService.getCategories();
-            });
+            context.read<CategorieProvider>().fetchCategories();
+            context.read<DocteurProvider>().fetchDocteurs();
           },
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
@@ -61,9 +72,24 @@ class _HomeState extends State<Home> {
                 
                 // Ici, on enlève le SizedBox fixe et on utilise la DoctorList
                 // On passe une limite pour n'afficher que les "Top Doctors"
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 4),
-                  child: DoctorList(limit: 5), 
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: Consumer<DocteurProvider>(
+                    builder: (context, docteurProvider, child) {
+                      if (docteurProvider.isLoading) {
+                        return const Center(child: Padding(
+                          padding: EdgeInsets.all(20.0),
+                          child: CircularProgressIndicator(),
+                        ));
+                      }
+                      // Use a dummy Future.value to pass to DoctorList for backward compatibility
+                      return DoctorList(
+                        doctorsFuture: Future.value(docteurProvider.docteurs),
+                        limit: _searchQuery.isEmpty ? 5 : null, 
+                        searchQuery: _searchQuery
+                      );
+                    }
+                  ), 
                 ),
                 
                 const SizedBox(height: 20),
@@ -85,7 +111,7 @@ class _HomeState extends State<Home> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                "Bonjour 👋",
+                "Bonjour",
                 style: TextStyle(color: Colors.grey, fontSize: 16),
               ),
               Text(
@@ -98,13 +124,42 @@ class _HomeState extends State<Home> {
               ),
             ],
           ),
-          GestureDetector(
-            onTap: () => Navigator.pushNamed(context, '/profile'),
-            child: const CircleAvatar(
-              radius: 25,
-              backgroundColor: AppColors.primary_color,
-              child: Icon(Icons.person, color: Colors.white, size: 30),
-            ),
+          Stack(
+            children: [
+              GestureDetector(
+                onTap: () {
+                  setState(() => hasNewNotifications = false);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text("Vous n'avez pas de nouvelles notifications")),
+                  );
+                },
+                child: Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(12),
+                    boxShadow: [
+                      BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 10)
+                    ],
+                  ),
+                  child: const Icon(Icons.notifications_outlined, color: AppColors.primary_color, size: 28),
+                ),
+              ),
+              if (hasNewNotifications)
+                Positioned(
+                  right: 8,
+                  top: 8,
+                  child: Container(
+                    width: 10,
+                    height: 10,
+                    decoration: BoxDecoration(
+                      color: Colors.red,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: Colors.white, width: 2),
+                    ),
+                  ),
+                ),
+            ],
           ),
         ],
       ),
@@ -126,8 +181,14 @@ class _HomeState extends State<Home> {
             ),
           ],
         ),
-        child: const TextField(
-          decoration: InputDecoration(
+        child: TextField(
+          controller: _searchController,
+          onChanged: (value) {
+            setState(() {
+              _searchQuery = value;
+            });
+          },
+          decoration: const InputDecoration(
             hintText: "Rechercher un médecin, une spécialité...",
             border: InputBorder.none,
             prefixIcon: Icon(Icons.search, color: AppColors.primary_color),
@@ -147,7 +208,7 @@ class _HomeState extends State<Home> {
         child: Row(
           children: [
             _buildStatCard(AppStrings.freqCardiaque, "80 bpm", Icons.favorite, Colors.red),
-            _buildStatCard(AppStrings.tension, "12/8", Icons.speed, Colors.blue),
+            _buildStatCard(AppStrings.tension, "12/8", Icons.speed, Colors.teal),
             _buildStatCard(AppStrings.poids, "70 kg", Icons.monitor_weight, Colors.orange),
           ],
         ),
@@ -205,22 +266,21 @@ class _HomeState extends State<Home> {
   Widget _buildCategoriesList() {
     return SizedBox(
       height: 120, // Légèrement plus grand pour le confort
-      child: FutureBuilder<List<CategoryModel>>(
-        future: _categoriesFuture,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
+      child: Consumer<CategorieProvider>(
+        builder: (context, categorieProvider, child) {
+          if (categorieProvider.isLoading) {
             return const Center(child: CircularProgressIndicator());
-          } else if (snapshot.hasError) {
-            return Center(child: Text("Erreur: ${snapshot.error}"));
-          } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
+          } else if (categorieProvider.errorMessage != null) {
+            return Center(child: Text("Erreur: ${categorieProvider.errorMessage}"));
+          } else if (categorieProvider.categories.isEmpty) {
             return const Center(child: Text("Aucune catégorie trouvée"));
           }
 
-          final categories = snapshot.data!;
+          final categories = categorieProvider.categories;
           return ListView.builder(
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.only(left: 20, right: 10),
-            itemCount: categories.length > 6 ? 6 : categories.length,
+            itemCount: categories.length > 3 ? 3 : categories.length,
             itemBuilder: (context, index) {
               return Padding(
                 padding: const EdgeInsets.only(right: 10),

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:projet_pfe/core/service/api_service.dart';
-import 'package:projet_pfe/models/Category/category_model.dart';
+import 'package:projet_pfe/models/Categorie/categorie_model.dart';
 
 class CategoryCard extends StatelessWidget {
-  final CategoryModel category;
+  final CategorieModel category;
   final VoidCallback onTap;
 
   const CategoryCard({
@@ -57,7 +57,7 @@ class CategoryCard extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              category.name,
+              category.nom,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,

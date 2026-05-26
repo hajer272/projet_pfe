@@ -9,7 +9,7 @@ class SignUpRow extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        const Text("Don't have an account?"),
+        const Text("Vous n'avez pas de compte ?"),
         TextButton(
           onPressed: () {
             Navigator.push(
@@ -20,7 +20,7 @@ class SignUpRow extends StatelessWidget {
             );
           },
           child: const Text(
-            "Sign Up",
+            "S'inscrire",
             style: TextStyle(
               color: AppColors.primary_color,
               fontWeight: FontWeight.bold,

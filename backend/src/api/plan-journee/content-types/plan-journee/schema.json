@@ -1,0 +1,57 @@
+﻿{
+  "kind": "collectionType",
+  "collectionName": "dayplans",
+  "info": {
+    "singularName": "plan-journee",
+    "pluralName": "plans-journee",
+    "displayName": "Plan de Journée"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "jour_semaine": {
+      "type": "enumeration",
+      "enum": [
+        "Lundi",
+        "Mardi",
+        "Mercredi",
+        "Jeudi",
+        "Vendredi",
+        "Samedi",
+        "Dimanche"
+      ],
+      "columnName": "dayOfWeek"
+    },
+    "date": {
+      "type": "date"
+    },
+    "type_journee": {
+      "type": "enumeration",
+      "enum": [
+        "normal",
+        "Garde",
+        "Repos"
+      ],
+      "columnName": "dayType"
+    },
+    "notes": {
+      "type": "string"
+    },
+    "agenda_semaine": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::agenda-semaine.agenda-semaine",
+      "inversedBy": "plans_journee",
+      "columnName": "week_agenda"
+    },
+    "creneaux_horaires": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::creneau-horaire.creneau-horaire",
+      "mappedBy": "plan_journee",
+      "columnName": "time_slots"
+    }
+  }
+}

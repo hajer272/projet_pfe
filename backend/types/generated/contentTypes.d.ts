@@ -467,13 +467,13 @@ export interface AdminUser extends Struct.CollectionTypeSchema {
   };
 }
 
-export interface ApiAdministratorAdministrator
+export interface ApiAdministrateurAdministrateur
   extends Struct.CollectionTypeSchema {
   collectionName: 'administrators';
   info: {
-    displayName: 'Administrator';
-    pluralName: 'administrators';
-    singularName: 'administrator';
+    displayName: 'Administrateur';
+    pluralName: 'administrateurs';
+    singularName: 'administrateur';
   };
   options: {
     draftAndPublish: true;
@@ -486,7 +486,7 @@ export interface ApiAdministratorAdministrator
     locale: Schema.Attribute.String & Schema.Attribute.Private;
     localizations: Schema.Attribute.Relation<
       'oneToMany',
-      'api::administrator.administrator'
+      'api::administrateur.administrateur'
     > &
       Schema.Attribute.Private;
     publishedAt: Schema.Attribute.DateTime;
@@ -502,159 +502,88 @@ export interface ApiAdministratorAdministrator
   };
 }
 
-export interface ApiAiConversationAiConversation
+export interface ApiAgendaSemaineAgendaSemaine
   extends Struct.CollectionTypeSchema {
-  collectionName: 'ai_conversations';
+  collectionName: 'weekagendas';
   info: {
-    displayName: 'AI Conversation';
-    pluralName: 'ai-conversations';
-    singularName: 'ai-conversation';
+    displayName: 'Agenda de la Semaine';
+    pluralName: 'agendas-semaine';
+    singularName: 'agenda-semaine';
   };
   options: {
     draftAndPublish: false;
   };
   attributes: {
-    ai_session: Schema.Attribute.Relation<
-      'manyToOne',
-      'api::ai-session.ai-session'
-    >;
-    answer: Schema.Attribute.Text & Schema.Attribute.Required;
-    contextType: Schema.Attribute.String & Schema.Attribute.DefaultTo<'none'>;
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
+    date_debut_semaine: Schema.Attribute.Date & Schema.Attribute.Required;
+    docteur: Schema.Attribute.Relation<'manyToOne', 'api::docteur.docteur'>;
     locale: Schema.Attribute.String & Schema.Attribute.Private;
     localizations: Schema.Attribute.Relation<
       'oneToMany',
-      'api::ai-conversation.ai-conversation'
+      'api::agenda-semaine.agenda-semaine'
     > &
       Schema.Attribute.Private;
-    model: Schema.Attribute.String;
+    plans_journee: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::plan-journee.plan-journee'
+    >;
     publishedAt: Schema.Attribute.DateTime;
-    question: Schema.Attribute.Text & Schema.Attribute.Required;
-    sessionId: Schema.Attribute.String & Schema.Attribute.Required;
-    tokensUsed: Schema.Attribute.Integer;
+    statut: Schema.Attribute.Enumeration<['Brouillon', 'Publie']> &
+      Schema.Attribute.DefaultTo<'Brouillon'>;
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
-    usedDatabaseContext: Schema.Attribute.Boolean &
-      Schema.Attribute.DefaultTo<false>;
-    user: Schema.Attribute.Relation<
-      'manyToOne',
-      'plugin::users-permissions.user'
-    >;
   };
 }
 
-export interface ApiAiSessionAiSession extends Struct.CollectionTypeSchema {
-  collectionName: 'ai_sessions';
+export interface ApiAvisAvis extends Struct.CollectionTypeSchema {
+  collectionName: 'reviews';
   info: {
-    displayName: 'ai_session';
-    pluralName: 'ai-sessions';
-    singularName: 'ai-session';
-  };
-  options: {
-    draftAndPublish: true;
-  };
-  attributes: {
-    ai_conversations: Schema.Attribute.Relation<
-      'oneToMany',
-      'api::ai-conversation.ai-conversation'
-    >;
-    createdAt: Schema.Attribute.DateTime;
-    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
-      Schema.Attribute.Private;
-    locale: Schema.Attribute.String & Schema.Attribute.Private;
-    localizations: Schema.Attribute.Relation<
-      'oneToMany',
-      'api::ai-session.ai-session'
-    > &
-      Schema.Attribute.Private;
-    publishedAt: Schema.Attribute.DateTime;
-    sessionId: Schema.Attribute.String;
-    title: Schema.Attribute.String;
-    updatedAt: Schema.Attribute.DateTime;
-    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
-      Schema.Attribute.Private;
-    user: Schema.Attribute.Relation<
-      'manyToOne',
-      'plugin::users-permissions.user'
-    >;
-  };
-}
-
-export interface ApiAppointmentAppointment extends Struct.CollectionTypeSchema {
-  collectionName: 'appointments';
-  info: {
-    displayName: 'Appointment';
-    pluralName: 'appointments';
-    singularName: 'appointment';
+    displayName: 'Avis';
+    pluralName: 'les-avis';
+    singularName: 'avis';
   };
   options: {
     draftAndPublish: false;
   };
   attributes: {
-    appointmentDate: Schema.Attribute.DateTime & Schema.Attribute.Required;
-    appointmentStatus: Schema.Attribute.Enumeration<
-      [
-        'PENDING',
-        'CONFIRMED',
-        'REASSIGNED',
-        'CANCELLED',
-        'EXPIRED',
-        'ACTIVATED',
-        'COMPLETED',
-      ]
-    > &
-      Schema.Attribute.Required &
-      Schema.Attribute.DefaultTo<'PENDING'>;
-    assignedDoctor: Schema.Attribute.Relation<
-      'manyToOne',
-      'api::doctor.doctor'
-    >;
-    createdAt: Schema.Attribute.DateTime;
-    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
-      Schema.Attribute.Private;
-    doctor: Schema.Attribute.Relation<'manyToOne', 'api::doctor.doctor'>;
-    doctorCheckIn: Schema.Attribute.DateTime;
-    expiresAt: Schema.Attribute.DateTime;
-    invoice: Schema.Attribute.Media<'files'>;
-    isElderly: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
-    isHandicapped: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
-    locale: Schema.Attribute.String & Schema.Attribute.Private;
-    localizations: Schema.Attribute.Relation<
-      'oneToMany',
-      'api::appointment.appointment'
-    > &
-      Schema.Attribute.Private;
-    ordonnance: Schema.Attribute.Text;
-    patient: Schema.Attribute.Relation<'manyToOne', 'api::patient.patient'>;
-    patientCheckIn: Schema.Attribute.DateTime;
-    paymentStatus: Schema.Attribute.Enumeration<['unpaid', 'paid', 'cnam']> &
-      Schema.Attribute.DefaultTo<'unpaid'>;
-    publishedAt: Schema.Attribute.DateTime;
-    requestedDoctor: Schema.Attribute.Relation<
-      'manyToOne',
-      'api::doctor.doctor'
-    >;
-    time_slot: Schema.Attribute.Relation<
+    appointment: Schema.Attribute.Relation<
       'oneToOne',
-      'api::time-slot.time-slot'
+      'api::rendez-vous.rendez-vous'
     >;
-    type: Schema.Attribute.Enumeration<['normal', 'urgent', 'special']> &
-      Schema.Attribute.DefaultTo<'normal'>;
+    commentaire: Schema.Attribute.Text;
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    docteur: Schema.Attribute.Relation<'manyToOne', 'api::docteur.docteur'>;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<'oneToMany', 'api::avis.avis'> &
+      Schema.Attribute.Private;
+    note: Schema.Attribute.Integer &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMax<
+        {
+          max: 5;
+          min: 1;
+        },
+        number
+      >;
+    patient: Schema.Attribute.Relation<'manyToOne', 'api::patient.patient'>;
+    publishedAt: Schema.Attribute.DateTime;
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
   };
 }
 
-export interface ApiCategoryCategory extends Struct.CollectionTypeSchema {
+export interface ApiCategorieCategorie extends Struct.CollectionTypeSchema {
   collectionName: 'categories';
   info: {
-    displayName: 'Category';
+    displayName: 'Cat\u00E9gorie';
     pluralName: 'categories';
-    singularName: 'category';
+    singularName: 'categorie';
   };
   options: {
     draftAndPublish: false;
@@ -663,124 +592,167 @@ export interface ApiCategoryCategory extends Struct.CollectionTypeSchema {
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
-    doctors: Schema.Attribute.Relation<'oneToMany', 'api::doctor.doctor'>;
-    gallery: Schema.Attribute.Media<
+    description: Schema.Attribute.Text;
+    docteurs: Schema.Attribute.Relation<'oneToMany', 'api::docteur.docteur'>;
+    galerie: Schema.Attribute.Media<
       'images' | 'files' | 'videos' | 'audios',
       true
     >;
-    imageUrl: Schema.Attribute.Media<'images' | 'files' | 'videos' | 'audios'>;
+    image: Schema.Attribute.Media<'images' | 'files' | 'videos' | 'audios'>;
     locale: Schema.Attribute.String & Schema.Attribute.Private;
     localizations: Schema.Attribute.Relation<
       'oneToMany',
-      'api::category.category'
-    > &
-      Schema.Attribute.Private;
-    name: Schema.Attribute.String;
-    publishedAt: Schema.Attribute.DateTime;
-    updatedAt: Schema.Attribute.DateTime;
-    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
-      Schema.Attribute.Private;
-  };
-}
-
-export interface ApiDayplanDayplan extends Struct.CollectionTypeSchema {
-  collectionName: 'dayplans';
-  info: {
-    displayName: 'Dayplan';
-    pluralName: 'dayplans';
-    singularName: 'dayplan';
-  };
-  options: {
-    draftAndPublish: false;
-  };
-  attributes: {
-    createdAt: Schema.Attribute.DateTime;
-    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
-      Schema.Attribute.Private;
-    date: Schema.Attribute.Date;
-    dayOfWeek: Schema.Attribute.Enumeration<
-      [
-        'Monday',
-        'Tuesday',
-        'Wednesday',
-        'Thursday',
-        'Friday',
-        'Saturday',
-        'Sunday',
-      ]
-    >;
-    dayType: Schema.Attribute.Enumeration<['normal', 'OnCall', 'Off']>;
-    locale: Schema.Attribute.String & Schema.Attribute.Private;
-    localizations: Schema.Attribute.Relation<
-      'oneToMany',
-      'api::dayplan.dayplan'
-    > &
-      Schema.Attribute.Private;
-    notes: Schema.Attribute.String;
-    publishedAt: Schema.Attribute.DateTime;
-    time_slots: Schema.Attribute.Relation<
-      'oneToMany',
-      'api::time-slot.time-slot'
-    >;
-    updatedAt: Schema.Attribute.DateTime;
-    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
-      Schema.Attribute.Private;
-    week_agenda: Schema.Attribute.Relation<
-      'manyToOne',
-      'api::weekagenda.weekagenda'
-    >;
-  };
-}
-
-export interface ApiDoctorDoctor extends Struct.CollectionTypeSchema {
-  collectionName: 'doctors';
-  info: {
-    displayName: 'Doctor';
-    pluralName: 'doctors';
-    singularName: 'doctor';
-  };
-  options: {
-    draftAndPublish: false;
-  };
-  attributes: {
-    address: Schema.Attribute.String & Schema.Attribute.Required;
-    category: Schema.Attribute.Relation<'manyToOne', 'api::category.category'>;
-    createdAt: Schema.Attribute.DateTime;
-    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
-      Schema.Attribute.Private;
-    fcmToken: Schema.Attribute.String;
-    firebaseUid: Schema.Attribute.String;
-    gallerie: Schema.Attribute.Media<
-      'images' | 'files' | 'videos' | 'audios',
-      true
-    >;
-    locale: Schema.Attribute.String & Schema.Attribute.Private;
-    localizations: Schema.Attribute.Relation<
-      'oneToMany',
-      'api::doctor.doctor'
+      'api::categorie.categorie'
     > &
       Schema.Attribute.Private;
     nom: Schema.Attribute.String;
-    phone: Schema.Attribute.String & Schema.Attribute.Required;
-    photo_profile: Schema.Attribute.Media<
+    publishedAt: Schema.Attribute.DateTime;
+    receptionnistes: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::receptionniste.receptionniste'
+    >;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+  };
+}
+
+export interface ApiConversationIaConversationIa
+  extends Struct.CollectionTypeSchema {
+  collectionName: 'ai_conversations';
+  info: {
+    displayName: 'Conversation IA';
+    pluralName: 'conversations-ia';
+    singularName: 'conversation-ia';
+  };
+  options: {
+    draftAndPublish: false;
+  };
+  attributes: {
+    contexte_base_donnees_utilise: Schema.Attribute.Boolean &
+      Schema.Attribute.DefaultTo<false>;
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    identifiant_session: Schema.Attribute.String & Schema.Attribute.Required;
+    jetons_utilises: Schema.Attribute.Integer;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::conversation-ia.conversation-ia'
+    > &
+      Schema.Attribute.Private;
+    modele: Schema.Attribute.String;
+    publishedAt: Schema.Attribute.DateTime;
+    question: Schema.Attribute.Text & Schema.Attribute.Required;
+    reponse: Schema.Attribute.Text & Schema.Attribute.Required;
+    session_ia: Schema.Attribute.Relation<
+      'manyToOne',
+      'api::session-ia.session-ia'
+    >;
+    type_contexte: Schema.Attribute.String & Schema.Attribute.DefaultTo<'none'>;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    user: Schema.Attribute.Relation<
+      'manyToOne',
+      'plugin::users-permissions.user'
+    >;
+  };
+}
+
+export interface ApiCreneauHoraireCreneauHoraire
+  extends Struct.CollectionTypeSchema {
+  collectionName: 'time_slots';
+  info: {
+    displayName: 'Cr\u00E9neau Horaire';
+    pluralName: 'creneaux-horaires';
+    singularName: 'creneau-horaire';
+  };
+  options: {
+    draftAndPublish: false;
+  };
+  attributes: {
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    est_actif: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<true>;
+    heure_debut: Schema.Attribute.Time;
+    heure_fin: Schema.Attribute.Time;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::creneau-horaire.creneau-horaire'
+    > &
+      Schema.Attribute.Private;
+    plan_journee: Schema.Attribute.Relation<
+      'manyToOne',
+      'api::plan-journee.plan-journee'
+    >;
+    publishedAt: Schema.Attribute.DateTime;
+    rendez_vous: Schema.Attribute.Relation<
+      'oneToOne',
+      'api::rendez-vous.rendez-vous'
+    >;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+  };
+}
+
+export interface ApiDocteurDocteur extends Struct.CollectionTypeSchema {
+  collectionName: 'doctors';
+  info: {
+    displayName: 'Docteur';
+    pluralName: 'docteurs';
+    singularName: 'docteur';
+  };
+  options: {
+    draftAndPublish: false;
+  };
+  attributes: {
+    adresse: Schema.Attribute.String & Schema.Attribute.Required;
+    agendas_semaine: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::agenda-semaine.agenda-semaine'
+    >;
+    avis: Schema.Attribute.Relation<'oneToMany', 'api::avis.avis'>;
+    categorie: Schema.Attribute.Relation<
+      'manyToOne',
+      'api::categorie.categorie'
+    >;
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    firebase_uid: Schema.Attribute.String;
+    galerie: Schema.Attribute.Media<
+      'images' | 'files' | 'videos' | 'audios',
+      true
+    >;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::docteur.docteur'
+    > &
+      Schema.Attribute.Private;
+    nom: Schema.Attribute.String;
+    photo_profil: Schema.Attribute.Media<
       'images' | 'files' | 'videos' | 'audios'
     >;
     publishedAt: Schema.Attribute.DateTime;
     rendez_vous: Schema.Attribute.Relation<
       'oneToMany',
-      'api::appointment.appointment'
+      'api::rendez-vous.rendez-vous'
     >;
-    speciality: Schema.Attribute.String & Schema.Attribute.Required;
+    specialite: Schema.Attribute.String & Schema.Attribute.Required;
+    telephone: Schema.Attribute.String & Schema.Attribute.Required;
+    token_fcm: Schema.Attribute.String;
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
     user: Schema.Attribute.Relation<
       'oneToOne',
       'plugin::users-permissions.user'
-    >;
-    weekagendas: Schema.Attribute.Relation<
-      'oneToMany',
-      'api::weekagenda.weekagenda'
     >;
   };
 }
@@ -798,6 +770,7 @@ export interface ApiDossierMedicalDossierMedical
   };
   attributes: {
     allergies: Schema.Attribute.Text;
+    analyses: Schema.Attribute.Text;
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
@@ -808,8 +781,11 @@ export interface ApiDossierMedicalDossierMedical
       'api::dossier-medical.dossier-medical'
     > &
       Schema.Attribute.Private;
+    medicaments: Schema.Attribute.Text;
+    ordonnance: Schema.Attribute.Text;
     patient: Schema.Attribute.Relation<'oneToOne', 'api::patient.patient'>;
     publishedAt: Schema.Attribute.DateTime;
+    radios: Schema.Attribute.Text;
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
@@ -837,7 +813,6 @@ export interface ApiFactureFacture extends Struct.CollectionTypeSchema {
     > &
       Schema.Attribute.Private;
     montant: Schema.Attribute.Decimal;
-    paiement: Schema.Attribute.Relation<'oneToOne', 'api::paiement.paiement'>;
     patient: Schema.Attribute.Relation<'manyToOne', 'api::patient.patient'>;
     publishedAt: Schema.Attribute.DateTime;
     statut: Schema.Attribute.Enumeration<['EN_ATTENTE', 'PAYE', 'ECHOUE']>;
@@ -850,7 +825,7 @@ export interface ApiFactureFacture extends Struct.CollectionTypeSchema {
 export interface ApiOrdonnanceOrdonnance extends Struct.CollectionTypeSchema {
   collectionName: 'ordonnances';
   info: {
-    displayName: 'ordonnance';
+    displayName: 'Ordonnance';
     pluralName: 'ordonnances';
     singularName: 'ordonnance';
   };
@@ -861,7 +836,7 @@ export interface ApiOrdonnanceOrdonnance extends Struct.CollectionTypeSchema {
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
-    dateEmission: Schema.Attribute.Date;
+    date_emission: Schema.Attribute.Date;
     locale: Schema.Attribute.String & Schema.Attribute.Private;
     localizations: Schema.Attribute.Relation<
       'oneToMany',
@@ -879,7 +854,7 @@ export interface ApiOrdonnanceOrdonnance extends Struct.CollectionTypeSchema {
 export interface ApiPaiementPaiement extends Struct.CollectionTypeSchema {
   collectionName: 'paiements';
   info: {
-    displayName: 'paiement';
+    displayName: 'Paiement';
     pluralName: 'paiements';
     singularName: 'paiement';
   };
@@ -887,19 +862,25 @@ export interface ApiPaiementPaiement extends Struct.CollectionTypeSchema {
     draftAndPublish: true;
   };
   attributes: {
+    amount: Schema.Attribute.Decimal;
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
-    facture: Schema.Attribute.Relation<'oneToOne', 'api::facture.facture'>;
+    currency: Schema.Attribute.String & Schema.Attribute.DefaultTo<'dt'>;
     locale: Schema.Attribute.String & Schema.Attribute.Private;
     localizations: Schema.Attribute.Relation<
       'oneToMany',
       'api::paiement.paiement'
     > &
       Schema.Attribute.Private;
-    methode: Schema.Attribute.Enumeration<['ESPECES', 'CARTE', 'VIREMENT']>;
-    montant: Schema.Attribute.Decimal;
     publishedAt: Schema.Attribute.DateTime;
+    rendez_vous: Schema.Attribute.Relation<
+      'manyToOne',
+      'api::rendez-vous.rendez-vous'
+    >;
+    statut: Schema.Attribute.Enumeration<['EN_ATTENTE', 'REUSSI', 'ECHOUE']> &
+      Schema.Attribute.DefaultTo<'EN_ATTENTE'>;
+    stripe_identifiant_paiement: Schema.Attribute.String;
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
@@ -917,11 +898,8 @@ export interface ApiPatientPatient extends Struct.CollectionTypeSchema {
     draftAndPublish: false;
   };
   attributes: {
-    address: Schema.Attribute.String & Schema.Attribute.Required;
-    appointments: Schema.Attribute.Relation<
-      'oneToMany',
-      'api::appointment.appointment'
-    >;
+    adresse: Schema.Attribute.String;
+    avis: Schema.Attribute.Relation<'oneToMany', 'api::avis.avis'>;
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
@@ -930,8 +908,7 @@ export interface ApiPatientPatient extends Struct.CollectionTypeSchema {
       'api::dossier-medical.dossier-medical'
     >;
     facture: Schema.Attribute.Relation<'oneToMany', 'api::facture.facture'>;
-    fcmToken: Schema.Attribute.String;
-    firebaseUid: Schema.Attribute.String;
+    firebase_uid: Schema.Attribute.String;
     locale: Schema.Attribute.String & Schema.Attribute.Private;
     localizations: Schema.Attribute.Relation<
       'oneToMany',
@@ -939,8 +916,13 @@ export interface ApiPatientPatient extends Struct.CollectionTypeSchema {
     > &
       Schema.Attribute.Private;
     nom: Schema.Attribute.String;
-    phone: Schema.Attribute.String & Schema.Attribute.Required;
     publishedAt: Schema.Attribute.DateTime;
+    rendez_vous: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::rendez-vous.rendez-vous'
+    >;
+    telephone: Schema.Attribute.String;
+    token_fcm: Schema.Attribute.String;
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
@@ -951,36 +933,83 @@ export interface ApiPatientPatient extends Struct.CollectionTypeSchema {
   };
 }
 
-export interface ApiReceptionistReceptionist
+export interface ApiPlanJourneePlanJournee extends Struct.CollectionTypeSchema {
+  collectionName: 'dayplans';
+  info: {
+    displayName: 'Plan de Journ\u00E9e';
+    pluralName: 'plans-journee';
+    singularName: 'plan-journee';
+  };
+  options: {
+    draftAndPublish: false;
+  };
+  attributes: {
+    agenda_semaine: Schema.Attribute.Relation<
+      'manyToOne',
+      'api::agenda-semaine.agenda-semaine'
+    >;
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    creneaux_horaires: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::creneau-horaire.creneau-horaire'
+    >;
+    date: Schema.Attribute.Date;
+    jour_semaine: Schema.Attribute.Enumeration<
+      ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche']
+    >;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::plan-journee.plan-journee'
+    > &
+      Schema.Attribute.Private;
+    notes: Schema.Attribute.String;
+    publishedAt: Schema.Attribute.DateTime;
+    type_journee: Schema.Attribute.Enumeration<['normal', 'Garde', 'Repos']>;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+  };
+}
+
+export interface ApiReceptionnisteReceptionniste
   extends Struct.CollectionTypeSchema {
   collectionName: 'receptionists';
   info: {
-    displayName: 'Receptionist';
-    pluralName: 'receptionists';
-    singularName: 'receptionist';
+    displayName: 'R\u00E9ceptionniste';
+    pluralName: 'receptionnistes';
+    singularName: 'receptionniste';
   };
   options: {
     draftAndPublish: true;
   };
   attributes: {
-    address: Schema.Attribute.String;
+    adresse: Schema.Attribute.String;
+    categorie: Schema.Attribute.Relation<
+      'manyToOne',
+      'api::categorie.categorie'
+    >;
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
-    department: Schema.Attribute.String;
+    departement: Schema.Attribute.String;
+    horaire: Schema.Attribute.String;
     locale: Schema.Attribute.String & Schema.Attribute.Private;
     localizations: Schema.Attribute.Relation<
       'oneToMany',
-      'api::receptionist.receptionist'
+      'api::receptionniste.receptionniste'
     > &
       Schema.Attribute.Private;
-    phone: Schema.Attribute.String;
+    note: Schema.Attribute.Decimal;
     publishedAt: Schema.Attribute.DateTime;
-    rating: Schema.Attribute.Decimal;
-    schedule: Schema.Attribute.String;
-    shift: Schema.Attribute.Enumeration<['morning', 'afternoon', 'full']>;
-    specialty: Schema.Attribute.String;
-    status: Schema.Attribute.String;
+    quart_travail: Schema.Attribute.Enumeration<
+      ['matin', 'apres-midi', 'plein']
+    >;
+    specialite: Schema.Attribute.String;
+    statut: Schema.Attribute.String;
+    telephone: Schema.Attribute.String;
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
@@ -991,70 +1020,107 @@ export interface ApiReceptionistReceptionist
   };
 }
 
-export interface ApiTimeSlotTimeSlot extends Struct.CollectionTypeSchema {
-  collectionName: 'time_slots';
+export interface ApiRendezVousRendezVous extends Struct.CollectionTypeSchema {
+  collectionName: 'appointments';
   info: {
-    displayName: 'TimeSlot';
-    pluralName: 'time-slots';
-    singularName: 'time-slot';
+    displayName: 'Rendez-vous';
+    pluralName: 'les-rendez-vous';
+    singularName: 'rendez-vous';
   };
   options: {
     draftAndPublish: false;
   };
   attributes: {
+    arrivee_docteur: Schema.Attribute.DateTime;
+    arrivee_patient: Schema.Attribute.DateTime;
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
-    dayplan: Schema.Attribute.Relation<'manyToOne', 'api::dayplan.dayplan'>;
-    endTime: Schema.Attribute.Time;
-    isActive: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<true>;
+    creneau_horaire: Schema.Attribute.Relation<
+      'oneToOne',
+      'api::creneau-horaire.creneau-horaire'
+    >;
+    date_rendez_vous: Schema.Attribute.DateTime & Schema.Attribute.Required;
+    docteur: Schema.Attribute.Relation<'manyToOne', 'api::docteur.docteur'>;
+    docteur_assigne: Schema.Attribute.Relation<
+      'manyToOne',
+      'api::docteur.docteur'
+    >;
+    docteur_demande: Schema.Attribute.Relation<
+      'manyToOne',
+      'api::docteur.docteur'
+    >;
+    est_age: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
+    est_handicape: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
+    expire_le: Schema.Attribute.DateTime;
+    facture_pdf: Schema.Attribute.Media<'files'>;
     locale: Schema.Attribute.String & Schema.Attribute.Private;
     localizations: Schema.Attribute.Relation<
       'oneToMany',
-      'api::time-slot.time-slot'
+      'api::rendez-vous.rendez-vous'
     > &
       Schema.Attribute.Private;
+    ordonnance: Schema.Attribute.Text;
+    paiements: Schema.Attribute.Relation<'oneToMany', 'api::paiement.paiement'>;
+    patient: Schema.Attribute.Relation<'manyToOne', 'api::patient.patient'>;
     publishedAt: Schema.Attribute.DateTime;
-    rendez_vous: Schema.Attribute.Relation<
-      'oneToOne',
-      'api::appointment.appointment'
-    >;
-    startTime: Schema.Attribute.Time;
+    statut_paiement: Schema.Attribute.Enumeration<['unpaid', 'paid', 'cnam']> &
+      Schema.Attribute.DefaultTo<'unpaid'>;
+    statut_rendez_vous: Schema.Attribute.Enumeration<
+      [
+        'PENDING',
+        'CONFIRMED',
+        'REASSIGNED',
+        'CANCELLED',
+        'EXPIRED',
+        'ACTIVATED',
+        'COMPLETED',
+      ]
+    > &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<'PENDING'>;
+    type: Schema.Attribute.Enumeration<['normal', 'urgent', 'special']> &
+      Schema.Attribute.DefaultTo<'normal'>;
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
   };
 }
 
-export interface ApiWeekagendaWeekagenda extends Struct.CollectionTypeSchema {
-  collectionName: 'weekagendas';
+export interface ApiSessionIaSessionIa extends Struct.CollectionTypeSchema {
+  collectionName: 'ai_sessions';
   info: {
-    displayName: 'WeekAgenda';
-    pluralName: 'weekagendas';
-    singularName: 'weekagenda';
+    displayName: 'Session IA';
+    pluralName: 'sessions-ia';
+    singularName: 'session-ia';
   };
   options: {
-    draftAndPublish: false;
+    draftAndPublish: true;
   };
   attributes: {
+    conversations_ia: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::conversation-ia.conversation-ia'
+    >;
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
-    dayplans: Schema.Attribute.Relation<'oneToMany', 'api::dayplan.dayplan'>;
-    doctor: Schema.Attribute.Relation<'manyToOne', 'api::doctor.doctor'>;
+    identifiant_session: Schema.Attribute.String;
     locale: Schema.Attribute.String & Schema.Attribute.Private;
     localizations: Schema.Attribute.Relation<
       'oneToMany',
-      'api::weekagenda.weekagenda'
+      'api::session-ia.session-ia'
     > &
       Schema.Attribute.Private;
     publishedAt: Schema.Attribute.DateTime;
-    status: Schema.Attribute.Enumeration<['Draft', 'Published']> &
-      Schema.Attribute.DefaultTo<'Draft'>;
+    titre: Schema.Attribute.String;
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
-    weekStartDate: Schema.Attribute.Date & Schema.Attribute.Required;
+    user: Schema.Attribute.Relation<
+      'manyToOne',
+      'plugin::users-permissions.user'
+    >;
   };
 }
 
@@ -1518,7 +1584,7 @@ export interface PluginUsersPermissionsUser
   attributes: {
     ai_conversations: Schema.Attribute.Relation<
       'oneToMany',
-      'api::ai-conversation.ai-conversation'
+      'api::conversation-ia.conversation-ia'
     >;
     blocked: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
     confirmationToken: Schema.Attribute.String & Schema.Attribute.Private;
@@ -1577,21 +1643,22 @@ declare module '@strapi/strapi' {
       'admin::transfer-token': AdminTransferToken;
       'admin::transfer-token-permission': AdminTransferTokenPermission;
       'admin::user': AdminUser;
-      'api::administrator.administrator': ApiAdministratorAdministrator;
-      'api::ai-conversation.ai-conversation': ApiAiConversationAiConversation;
-      'api::ai-session.ai-session': ApiAiSessionAiSession;
-      'api::appointment.appointment': ApiAppointmentAppointment;
-      'api::category.category': ApiCategoryCategory;
-      'api::dayplan.dayplan': ApiDayplanDayplan;
-      'api::doctor.doctor': ApiDoctorDoctor;
+      'api::administrateur.administrateur': ApiAdministrateurAdministrateur;
+      'api::agenda-semaine.agenda-semaine': ApiAgendaSemaineAgendaSemaine;
+      'api::avis.avis': ApiAvisAvis;
+      'api::categorie.categorie': ApiCategorieCategorie;
+      'api::conversation-ia.conversation-ia': ApiConversationIaConversationIa;
+      'api::creneau-horaire.creneau-horaire': ApiCreneauHoraireCreneauHoraire;
+      'api::docteur.docteur': ApiDocteurDocteur;
       'api::dossier-medical.dossier-medical': ApiDossierMedicalDossierMedical;
       'api::facture.facture': ApiFactureFacture;
       'api::ordonnance.ordonnance': ApiOrdonnanceOrdonnance;
       'api::paiement.paiement': ApiPaiementPaiement;
       'api::patient.patient': ApiPatientPatient;
-      'api::receptionist.receptionist': ApiReceptionistReceptionist;
-      'api::time-slot.time-slot': ApiTimeSlotTimeSlot;
-      'api::weekagenda.weekagenda': ApiWeekagendaWeekagenda;
+      'api::plan-journee.plan-journee': ApiPlanJourneePlanJournee;
+      'api::receptionniste.receptionniste': ApiReceptionnisteReceptionniste;
+      'api::rendez-vous.rendez-vous': ApiRendezVousRendezVous;
+      'api::session-ia.session-ia': ApiSessionIaSessionIa;
       'plugin::content-releases.release': PluginContentReleasesRelease;
       'plugin::content-releases.release-action': PluginContentReleasesReleaseAction;
       'plugin::i18n.locale': PluginI18NLocale;

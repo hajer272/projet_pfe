@@ -1,18 +1,19 @@
-{
+﻿{
   "kind": "collectionType",
   "collectionName": "ordonnances",
   "info": {
     "singularName": "ordonnance",
     "pluralName": "ordonnances",
-    "displayName": "ordonnance"
+    "displayName": "Ordonnance"
   },
   "options": {
     "draftAndPublish": true
   },
   "pluginOptions": {},
   "attributes": {
-    "dateEmission": {
-      "type": "date"
+    "date_emission": {
+      "type": "date",
+      "columnName": "dateEmission"
     },
     "medicaments": {
       "type": "text"

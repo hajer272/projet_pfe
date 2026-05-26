@@ -1,0 +1,43 @@
+﻿{
+  "kind": "collectionType",
+  "collectionName": "weekagendas",
+  "info": {
+    "singularName": "agenda-semaine",
+    "pluralName": "agendas-semaine",
+    "displayName": "Agenda de la Semaine"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "date_debut_semaine": {
+      "type": "date",
+      "required": true,
+      "columnName": "weekStartDate"
+    },
+    "statut": {
+      "type": "enumeration",
+      "enum": [
+        "Brouillon",
+        "Publie"
+      ],
+      "default": "Brouillon",
+      "columnName": "status"
+    },
+    "docteur": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::docteur.docteur",
+      "inversedBy": "agendas_semaine",
+      "columnName": "doctor"
+    },
+    "plans_journee": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::plan-journee.plan-journee",
+      "mappedBy": "agenda_semaine",
+      "columnName": "dayplans"
+    }
+  }
+}

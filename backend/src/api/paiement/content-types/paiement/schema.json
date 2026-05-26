@@ -1,32 +1,42 @@
-{
+﻿{
   "kind": "collectionType",
   "collectionName": "paiements",
   "info": {
     "singularName": "paiement",
     "pluralName": "paiements",
-    "displayName": "paiement"
+    "displayName": "Paiement"
   },
   "options": {
     "draftAndPublish": true
   },
   "pluginOptions": {},
   "attributes": {
-    "montant": {
+    "amount": {
       "type": "decimal"
     },
-    "methode": {
-      "type": "enumeration",
-      "enum": [
-        "ESPECES",
-        "CARTE",
-        "VIREMENT"
-      ]
+    "currency": {
+      "type": "string",
+      "default": "dt"
     },
-    "facture": {
+    "statut": {
+      "type": "enumeration",
+      "default": "EN_ATTENTE",
+      "enum": [
+        "EN_ATTENTE",
+        "REUSSI",
+        "ECHOUE"
+      ]
+      
+    },
+    "rendez_vous": {
       "type": "relation",
-      "relation": "oneToOne",
-      "target": "api::facture.facture",
-      "mappedBy": "paiement"
+      "relation": "manyToOne",
+      "target": "api::rendez-vous.rendez-vous"
+    },
+  
+    "stripe_identifiant_paiement": {
+      "type": "string"
+      
     }
   }
 }

@@ -20,8 +20,8 @@ class AiService {
     List<Map<String, String>> history = const [],
   }) async {
     final response = await http
-        .post(
-          Uri.parse('$_baseUrl/ai-agent/chat'),
+        .post(//envoie de rq post
+          Uri.parse('$_baseUrl/agent-ia/chat'),
           headers: {
             'Content-Type': 'application/json',
             'Authorization': 'Bearer $token',
@@ -52,7 +52,7 @@ class AiService {
   static Future<List<Map<String, dynamic>>> getSessions(String token) async {
     final response = await http
         .get(
-          Uri.parse('$_baseUrl/ai-agent/sessions'),
+          Uri.parse('$_baseUrl/agent-ia/sessions'),
           headers: {'Authorization': 'Bearer $token'},
         )
         .timeout(_timeout);
@@ -68,7 +68,7 @@ class AiService {
   static Future<List<ChatMessage>> getChatHistory(String sessionId, String token) async {
     final response = await http
         .get(
-          Uri.parse('$_baseUrl/ai-agent/history/$sessionId'),
+          Uri.parse('$_baseUrl/agent-ia/historique/$sessionId'),
           headers: {'Authorization': 'Bearer $token'},
         )
         .timeout(_timeout);

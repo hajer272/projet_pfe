@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:projet_pfe/core/constants/app_colors.dart';
-import 'package:projet_pfe/services/chat/firebase_chat_service.dart';
+import 'package:provider/provider.dart';
+import 'package:projet_pfe/providers/chat_provider.dart';
 
 class PatientDoctorChatScreen extends StatefulWidget {
   final String conversationId;
@@ -21,13 +22,12 @@ class PatientDoctorChatScreen extends StatefulWidget {
 
 class _PatientDoctorChatScreenState extends State<PatientDoctorChatScreen> {
   final TextEditingController _messageController = TextEditingController();
-  final FirebaseChatService _chatService = FirebaseChatService();
   final ScrollController _scrollController = ScrollController();
 
   void _sendMessage() {
     if (_messageController.text.trim().isEmpty) return;
     
-    _chatService.sendMessage(
+    context.read<ChatProvider>().sendMessage(
       conversationId: widget.conversationId,
       senderId: widget.senderId,
       text: _messageController.text.trim(),
@@ -59,14 +59,14 @@ class _PatientDoctorChatScreenState extends State<PatientDoctorChatScreen> {
         children: [
           Expanded(
             child: StreamBuilder<QuerySnapshot>(
-              stream: _chatService.getMessages(widget.conversationId),
+              stream: context.read<ChatProvider>().getMessages(widget.conversationId),//on ecoute firebase
               builder: (context, snapshot) {
                 if (snapshot.hasError) {
                   return Center(
                     child: Padding(
                       padding: const EdgeInsets.all(20.0),
                       child: Text(
-                        "⚠️ Chat indisponible: ${snapshot.error}",
+                        "Chat indisponible: ${snapshot.error}",
                         textAlign: TextAlign.center,
                         style: const TextStyle(color: Colors.red),
                       ),
@@ -75,7 +75,7 @@ class _PatientDoctorChatScreenState extends State<PatientDoctorChatScreen> {
                 }
                 if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
                 
-                final messages = snapshot.data!.docs;
+                final messages = snapshot.data!.docs; // On transforme les données de Firebase en liste de messages
                 
                 return ListView.builder(
                   reverse: true,
@@ -122,29 +122,32 @@ class _PatientDoctorChatScreenState extends State<PatientDoctorChatScreen> {
   }
 
   Widget _buildInputArea() {
-    return Container(
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 4)],
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: TextField(
-              controller: _messageController,
-              decoration: const InputDecoration(
-                hintText: "Écrivez votre message...",
-                border: InputBorder.none,
+    return SafeArea(
+      top: false,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 4)],
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: TextField(
+                controller: _messageController,
+                decoration: const InputDecoration(
+                  hintText: "Écrivez votre message...",
+                  border: InputBorder.none,
+                ),
+                onSubmitted: (_) => _sendMessage(),
               ),
-              onSubmitted: (_) => _sendMessage(),
             ),
-          ),
-          IconButton(
-            icon: const Icon(Icons.send, color: AppColors.primary_color),
-            onPressed: _sendMessage,
-          ),
-        ],
+            IconButton(
+              icon: const Icon(Icons.send, color: AppColors.primary_color),
+              onPressed: _sendMessage,
+            ),
+          ],
+        ),
       ),
     );
   }

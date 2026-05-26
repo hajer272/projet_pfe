@@ -1,0 +1,43 @@
+{
+    "kind":  "collectionType",
+    "collectionName":  "reviews",
+    "info":  {
+                 "singularName":  "avis",
+                 "pluralName":  "les-avis",
+                 "displayName":  "Avis"
+             },
+    "options":  {
+                    "draftAndPublish":  false
+                },
+    "pluginOptions":  {
+
+                      },
+    "attributes":  {
+                       "note":  {
+                                    "type":  "integer",
+                                    "required":  true,
+                                    "min":  1,
+                                    "max":  5
+                                },
+                       "commentaire":  {
+                                           "type":  "text"
+                                       },
+                       "patient":  {
+                                       "type":  "relation",
+                                       "relation":  "manyToOne",
+                                       "target":  "api::patient.patient",
+                                       "inversedBy":  "avis"
+                                   },
+                       "docteur":  {
+                                      "type":  "relation",
+                                      "relation":  "manyToOne",
+                                      "target":  "api::docteur.docteur",
+                                      "inversedBy":  "avis"
+                                  },
+                       "appointment":  {
+                                           "type":  "relation",
+                                           "relation":  "oneToOne",
+                                           "target":  "api::rendez-vous.rendez-vous"
+                                       }
+                   }
+}

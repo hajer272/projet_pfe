@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:projet_pfe/core/constants/app_colors.dart';
-import 'package:projet_pfe/models/Category/category_model.dart';
-import 'package:projet_pfe/services/category/category_service.dart';
+import 'package:projet_pfe/models/Categorie/categorie_model.dart';
+import 'package:provider/provider.dart';
+import 'package:projet_pfe/providers/categorie_provider.dart';
 import 'package:projet_pfe/widgets/cards/category_card.dart';
 import 'package:projet_pfe/views/home/categories.dart';
 
@@ -13,13 +14,12 @@ class AllCategoriesView extends StatefulWidget {
 }
 
 class _AllCategoriesViewState extends State<AllCategoriesView> {
-  final CategoryService _categoryService = CategoryService();
-  late Future<List<CategoryModel>> _categoriesFuture;
-
   @override
   void initState() {
     super.initState();
-    _categoriesFuture = _categoryService.getCategories();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<CategorieProvider>().fetchCategories();
+    });
   }
 
   @override
@@ -28,22 +28,23 @@ class _AllCategoriesViewState extends State<AllCategoriesView> {
       backgroundColor: AppColors.background_color,
       appBar: AppBar(
         title: const Text(
-          "All catégories",
+          "Toutes les catégories",
           style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
         ),
         backgroundColor: AppColors.primary_color,
         iconTheme: const IconThemeData(color: Colors.white),
       ),
-      body: FutureBuilder<List<CategoryModel>>(
-        future: _categoriesFuture,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
+      body: Consumer<CategorieProvider>(
+        builder: (context, categorieProvider, child) {
+          if (categorieProvider.isLoading) {
             return const Center(child: CircularProgressIndicator());
-          } else if (snapshot.hasError) {
+          } else if (categorieProvider.errorMessage != null) {
             return const Center(child: Text("Erreur de chargement des catégories"));
-          } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
+          } else if (categorieProvider.categories.isEmpty) {
             return const Center(child: Text("Aucune catégorie disponible"));
           }
+
+          final categories = categorieProvider.categories;
 
           return GridView.builder(
             padding: const EdgeInsets.all(30),
@@ -53,16 +54,16 @@ class _AllCategoriesViewState extends State<AllCategoriesView> {
               mainAxisSpacing: 10,
               childAspectRatio: 0.75,
             ),
-            itemCount: snapshot.data!.length,
+            itemCount: categories.length,
             itemBuilder: (context, index) {
               return CategoryCard(
-                category: snapshot.data![index],
+                category: categories[index],
                 onTap: () {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
                       builder: (context) => CategoryDetailView(
-                        category: snapshot.data![index],
+                        category: categories[index],
                       ),
                     ),
                   );

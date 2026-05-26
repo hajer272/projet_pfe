@@ -29,26 +29,46 @@ module.exports = {
         password,
         role: role.id,
         user_role: "patient",
+        confirmed: true, // L'utilisateur est confirmé automatiquement
       });
 
     console.log("user created:", user.id);
     //enregistrement dans les deux tables : user et patient
     try {
-      const profile = await strapi.entityService.create(//profile hya table patient
+      const profile = await strapi.entityService.create(
         "api::patient.patient",
         {
           data: {
-            address: address || null,
-            phone: phone || null,
-            user: user.id,//relation entre les deux tables, user.id est la clé étrangère dans la table patient
+            adresse: address || "",
+            telephone: phone || "",
+            user: user.id,
+            publishedAt: new Date(), // Optionnel si draftAndPublish est false, mais recommandé
           },
         }
       );
 
-      console.log("Profile created for user:", profile);
-    } catch (err) {
-      console.error("failed to create:", err.message);
+      console.log("Profile created for user:", profile.id);
 
+      // --- Envoi de l'email de bienvenue ---
+      const { sendEmail } = require("../../../utils/email");
+      try {
+        await sendEmail(
+          emailLower,
+          "Bienvenue sur notre plateforme",
+          `Bonjour ${username},\n\nVotre compte a bien été créé.\nVous pouvez dès à présent vous connecter et prendre vos rendez-vous.\n\nCordialement,`
+        );
+        console.log("Email de bienvenue envoyé à:", emailLower);
+      } catch (emailErr) {
+        console.error("Erreur lors de l'envoi de l'email de bienvenue:", emailErr.message);
+      }
+
+    } catch (err) {
+      console.error("Failed to create patient profile:", err.message);
+      // Rollback: Supprimer l'utilisateur si la création du profil échoue
+      await strapi.db.query("plugin::users-permissions.user").delete({
+        where: { id: user.id }
+      });
+      throw new Error("Erreur lors de la création du profil patient : " + err.message);
     }
 
     return user;
@@ -171,19 +191,40 @@ module.exports = {
     if (!user) throw new Error("Utilisateur non trouvé");
 
     let profile = null;
-    if (user.user_role === "doctor") {
-      profile = await strapi.db
-        .query("api::doctor.doctor")
-        .findOne({
-          where: { user: { id: userId } },
-        });
+    console.log(`DEBUG: getMe - Looking for profile for user ID: ${userId}, Role: ${user.user_role}`);
+    
+    if (user.user_role === "doctor" || user.user_role === "Doctor") {
+      profile = await strapi.db.query("api::docteur.docteur").findOne({
+        where: {
+          user: {
+            $or: [
+              { id: isNaN(userId) ? undefined : parseInt(userId) },
+              { documentId: userId },
+              { documentId: user.documentId }
+            ]
+          }
+        },
+        populate: ['categorie']
+      });
     } else {
-      profile = await strapi.db
-        .query("api::patient.patient")
-        .findOne({
-          where: { user: { id: userId } },
-          populate: ["user"],
-        });
+      profile = await strapi.db.query("api::patient.patient").findOne({
+        where: {
+          user: {
+            $or: [
+              { id: isNaN(userId) ? undefined : parseInt(userId) },
+              { documentId: userId },
+              { documentId: user.documentId }
+            ]
+          }
+        },
+        populate: ['user'],
+      });
+    }
+
+    if (profile) {
+      console.log(`DEBUG: getMe - Profile found: ${profile.id}`);
+    } else {
+      console.warn(`DEBUG: getMe - NO PROFILE FOUND for user ${userId}`);
     }
 
     return { user, profile };
@@ -221,12 +262,38 @@ module.exports = {
         .update({
           where: { id: profile.id },
           data: {
-            address: address ?? profile.address,
-            phone: phone ?? profile.phone,
+            adresse: address ?? profile.adresse,
+            telephone: phone ?? profile.telephone,
           },
         });
     }
 
     return { updateUser, updatePatient };
+  },
+
+  async deleteAccount(userId) {
+    const user = await strapi.db
+      .query("plugin::users-permissions.user")
+      .findOne({ where: { id: userId } });
+
+    if (!user) throw new Error("Utilisateur non trouvé");
+
+    // 1. Supprimer le profil associé (Patient ou Docteur)
+    if (user.user_role === "doctor") {
+      await strapi.db.query("api::docteur.docteur").delete({
+        where: { user: userId },
+      });
+    } else {
+      await strapi.db.query("api::patient.patient").delete({
+        where: { user: userId },
+      });
+    }
+
+    // 2. Supprimer l'utilisateur
+    await strapi.db.query("plugin::users-permissions.user").delete({
+      where: { id: userId },
+    });
+
+    return { success: true };
   }
 };

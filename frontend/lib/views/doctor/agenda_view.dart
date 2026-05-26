@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../services/doctor/agenda_service.dart';
+import '../../services/docteur/agenda_service.dart';
 import '../../core/constants/app_colors.dart';
 
 class DoctorAgendaView extends StatefulWidget {
@@ -20,9 +20,9 @@ class _DoctorAgendaViewState extends State<DoctorAgendaView> {
   Map<String, dynamic>? agenda;
 
   static const _dayTypes = [
-    {'key': 'normal',  'label': 'Normal',  'icon': Icons.check_circle_outline, 'color': Color(0xFF2563EB)},
-    {'key': 'OnCall',  'label': 'Urgence', 'icon': Icons.emergency,             'color': Color(0xFFDC2626)},
-    {'key': 'Off',     'label': 'Congé',   'icon': Icons.beach_access,          'color': Color(0xFF6B7280)},
+    {'key': 'normal',  'label': 'Normal', 'color': AppColors.primary_color},
+    {'key': 'OnCall',  'label': 'Urgence','color': Color(0xFFE67E22)}, // Orange pour urgence
+    {'key': 'Off',     'label': 'Congé','color': Color(0xFF95A5A6)}, // Gris pour congé
   ];
 
   // Convert "HH:mm" to total minutes for numeric comparison
@@ -64,11 +64,17 @@ class _DoctorAgendaViewState extends State<DoctorAgendaView> {
 
   void _snack(String msg, Color color) {
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(msg), backgroundColor: color),
+      SnackBar(
+        content: Text(msg, style: const TextStyle(fontWeight: FontWeight.w500)),
+        backgroundColor: color,
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        margin: const EdgeInsets.all(16),
+      ),
     );
   }
 
-  // ─── Day type selector bottom sheet ───────────────────────────────────────
+  
   void _showDayTypeSheet(Map<String, dynamic> dayData) {
     final notesCtrl = TextEditingController(text: dayData['notes'] ?? '');
     String selected = dayData['dayType'] ?? 'normal';
@@ -81,10 +87,10 @@ class _DoctorAgendaViewState extends State<DoctorAgendaView> {
         builder: (ctx, setSheet) => Container(
           decoration: const BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+            borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
           ),
           padding: EdgeInsets.only(
-            left: 24, right: 24, top: 24,
+            left: 24, right: 24, top: 12,
             bottom: MediaQuery.of(ctx).viewInsets.bottom + 24,
           ),
           child: Column(
@@ -93,22 +99,22 @@ class _DoctorAgendaViewState extends State<DoctorAgendaView> {
             children: [
               Center(
                 child: Container(
-                  width: 40, height: 4,
+                  width: 50, height: 5,
                   decoration: BoxDecoration(
                     color: Colors.grey.shade300,
-                    borderRadius: BorderRadius.circular(2),
+                    borderRadius: BorderRadius.circular(10),
                   ),
                 ),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 25),
               Text(
-                frenchDays[englishDays.indexOf(dayData['dayOfWeek'] ?? 'Monday')],
-                style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                'Planifier : ${frenchDays[englishDays.indexOf(dayData['dayOfWeek'] ?? 'Monday')]}',
+                style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: AppColors.primary_color),
               ),
               if (dayData['date'] != null)
-                Text(_formatDate(dayData['date']), style: TextStyle(color: Colors.grey.shade500)),
-              const SizedBox(height: 20),
-              const Text('Type de journée', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 15)),
+                Text(_formatDate(dayData['date']), style: TextStyle(color: Colors.grey.shade500, fontSize: 16)),
+              const SizedBox(height: 25),
+              const Text('Type de journée', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
               const SizedBox(height: 12),
               Row(
                 children: _dayTypes.map((type) {
@@ -120,20 +126,21 @@ class _DoctorAgendaViewState extends State<DoctorAgendaView> {
                       child: AnimatedContainer(
                         duration: const Duration(milliseconds: 200),
                         margin: const EdgeInsets.symmetric(horizontal: 4),
-                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        padding: const EdgeInsets.symmetric(vertical: 16),
                         decoration: BoxDecoration(
-                          color: isSelected ? color : Colors.grey.shade100,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: isSelected ? color : Colors.transparent, width: 2),
+                          color: isSelected ? color : Colors.white,
+                          borderRadius: BorderRadius.circular(15),
+                          border: Border.all(color: isSelected ? color : Colors.grey.shade300, width: 2),
+                          boxShadow: isSelected ? [BoxShadow(color: color.withOpacity(0.3), blurRadius: 8)] : null,
                         ),
-                        child: Column(children: [
-                          Icon(type['icon'] as IconData, color: isSelected ? Colors.white : Colors.grey, size: 22),
-                          const SizedBox(height: 4),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
                           Text(
                             type['label'] as String,
                             style: TextStyle(
-                              color: isSelected ? Colors.white : Colors.grey,
-                              fontWeight: FontWeight.w600, fontSize: 12,
+                              color: isSelected ? Colors.white : Colors.grey.shade700,
+                              fontWeight: FontWeight.bold, fontSize: 13,
                             ),
                           ),
                         ]),
@@ -142,27 +149,31 @@ class _DoctorAgendaViewState extends State<DoctorAgendaView> {
                   );
                 }).toList(),
               ),
-              const SizedBox(height: 20),
-              const Text('Notes (optionnel)', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 15)),
-              const SizedBox(height: 8),
+              const SizedBox(height: 25),
+              const Text('Notes ou consignes', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+              const SizedBox(height: 10),
               TextField(
                 controller: notesCtrl,
                 maxLines: 2,
                 decoration: InputDecoration(
-                  hintText: 'Ex: Remplacement, garde de nuit...',
+                  hintText: 'Ex: Disponible uniquement le matin...',
                   filled: true,
                   fillColor: Colors.grey.shade50,
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(15),
                     borderSide: BorderSide(color: Colors.grey.shade200),
                   ),
                   enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(15),
                     borderSide: BorderSide(color: Colors.grey.shade200),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(15),
+                    borderSide: const BorderSide(color: AppColors.primary_color, width: 2),
                   ),
                 ),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 30),
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
@@ -176,17 +187,19 @@ class _DoctorAgendaViewState extends State<DoctorAgendaView> {
                     if (ok) {
                       Navigator.pop(ctx);
                       _loadAgenda();
-                      _snack('✅ Type de journée mis à jour', Colors.green);
+                      _snack('Planning mis à jour avec succès', AppColors.primary_color);
                     } else {
-                      _snack('❌ Échec de la mise à jour', Colors.red);
+                      _snack('Échec de la mise à jour', Colors.red);
                     }
                   },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primary_color,
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+                    elevation: 5,
                   ),
-                  child: const Text('Enregistrer', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
+                  child: const Text('Enregistrer les modifications', 
+                    style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
                 ),
               ),
             ],
@@ -196,95 +209,112 @@ class _DoctorAgendaViewState extends State<DoctorAgendaView> {
     );
   }
 
-  // ─── Add time slot dialog ──────────────────────────────────────────────────
-  void _showAddTimeDialog(int dayPlanId, List<dynamic> existingSlots) {
-    final startCtrl = TextEditingController(text: "08:00");
-    final endCtrl   = TextEditingController(text: "08:30");
+  void _showAddTimeDialog(int dayPlanId, List<dynamic> existingSlots) async {
+    TimeOfDay start = const TimeOfDay(hour: 8, minute: 0);
+    TimeOfDay end   = const TimeOfDay(hour: 8, minute: 30);
 
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Row(children: [
-          Icon(Icons.access_time, color: AppColors.primary_color),
-          SizedBox(width: 8),
-          Text('Nouveau créneau'),
-        ]),
-        content: Column(mainAxisSize: MainAxisSize.min, children: [
-          TextField(
-            controller: startCtrl,
-            keyboardType: TextInputType.datetime,
-            decoration: InputDecoration(
-              labelText: 'Début (HH:mm)',
-              prefixIcon: const Icon(Icons.schedule),
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-            ),
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialog) => AlertDialog(
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          title: const Text('Ajouter un créneau', style: TextStyle(color: AppColors.primary_color, fontWeight: FontWeight.bold)),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _buildTimeSelector(
+                label: "Heure de début",
+                time: start,
+                onTap: () async {
+                  final t = await showTimePicker(context: context, initialTime: start);
+                  if (t != null) setDialog(() => start = t);
+                },
+              ),
+              const SizedBox(height: 15),
+              _buildTimeSelector(
+                label: "Heure de fin",
+                time: end,
+                onTap: () async {
+                  final t = await showTimePicker(context: context, initialTime: end);
+                  if (t != null) setDialog(() => end = t);
+                },
+              ),
+            ],
           ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: endCtrl,
-            keyboardType: TextInputType.datetime,
-            decoration: InputDecoration(
-              labelText: 'Fin (HH:mm)',
-              prefixIcon: const Icon(Icons.schedule_send),
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: Text('Annuler', style: TextStyle(color: Colors.grey.shade600)),
             ),
-          ),
-        ]),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Annuler')),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primary_color,
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary_color,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              ),
+              onPressed: () async {
+                final startStr = '${start.hour.toString().padLeft(2, '0')}:${start.minute.toString().padLeft(2, '0')}';
+                final endStr   = '${end.hour.toString().padLeft(2, '0')}:${end.minute.toString().padLeft(2, '0')}';
+                
+                final startMin = _toMinutes(startStr);
+                final endMin   = _toMinutes(endStr);
+
+                if (startMin >= endMin) {
+                  _snack('L\'heure de début doit être avant l\'heure de fin', Colors.red);
+                  return;
+                }
+
+                final overlap = existingSlots.any((s) {
+                  final es = _toMinutes((s['startTime'] as String? ?? '00:00').substring(0, 5));
+                  final ee = _toMinutes((s['endTime']   as String? ?? '00:00').substring(0, 5));
+                  return startMin < ee && endMin > es;
+                });
+
+                if (overlap) {
+                  _snack('Ce créneau chevauche un horaire existant', Colors.orange);
+                  return;
+                }
+
+                final ok = await _agendaService.addTimeSlot(dayPlanId, startStr, endStr);
+                if (!mounted) return;
+                if (ok) {
+                  Navigator.pop(ctx);
+                  _loadAgenda();
+                } else {
+                  _snack('Erreur lors de l\'ajout', Colors.red);
+                }
+              },
+              child: const Text('Ajouter', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
             ),
-            onPressed: () async {
-              final newStart = startCtrl.text.trim();
-              final newEnd   = endCtrl.text.trim();
-              final rx = RegExp(r'^\d{2}:\d{2}$');
-
-              if (!rx.hasMatch(newStart) || !rx.hasMatch(newEnd)) {
-                _snack('❌ Format invalide. Utilisez HH:mm', Colors.red);
-                return;
-              }
-
-              final startMin = _toMinutes(newStart);
-              final endMin   = _toMinutes(newEnd);
-
-              if (startMin >= endMin) {
-                _snack('❌ L\'heure de début doit être avant la fin', Colors.red);
-                return;
-              }
-
-              final overlap = existingSlots.any((s) {
-                final es = _toMinutes((s['startTime'] as String? ?? '00:00').substring(0, 5));
-                final ee = _toMinutes((s['endTime']   as String? ?? '00:00').substring(0, 5));
-                return startMin < ee && endMin > es;
-              });
-
-              if (overlap) {
-                _snack('❌ Ce créneau chevauche un créneau existant', Colors.orange);
-                return;
-              }
-
-              final ok = await _agendaService.addTimeSlot(dayPlanId, newStart, newEnd);
-              if (!mounted) return;
-              if (ok) {
-                Navigator.pop(ctx);
-                _loadAgenda();
-              } else {
-                _snack('❌ Erreur lors de l\'ajout', Colors.red);
-              }
-            },
-            child: const Text('Ajouter'),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
 
-  // ─── Build ─────────────────────────────────────────────────────────────────
+  Widget _buildTimeSelector({required String label, required TimeOfDay time, required VoidCallback onTap}) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        decoration: BoxDecoration(
+          color: Colors.grey.shade50,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: Colors.grey.shade300),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(label, style: TextStyle(color: Colors.grey.shade700, fontWeight: FontWeight.w500)),
+            Text(
+              '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}',
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.primary_color),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -295,6 +325,28 @@ class _DoctorAgendaViewState extends State<DoctorAgendaView> {
         foregroundColor: Colors.white,
         elevation: 0,
         actions: [
+          IconButton(
+            icon: const Icon(Icons.auto_fix_high), 
+            onPressed: () async {
+              final confirm = await showDialog<bool>(
+                context: context,
+                builder: (ctx) => AlertDialog(
+                  title: const Text('Réinitialiser l\'agenda ?'),
+                  content: const Text('Cela va créer un nouveau planning pour cette semaine.'),
+                  actions: [
+                    TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Annuler')),
+                    TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Confirmer')),
+                  ],
+                ),
+              );
+              if (confirm == true) {
+                setState(() => isLoading = true);
+                await _agendaService.initializeAgenda(widget.doctorId);
+                _loadAgenda();
+              }
+            },
+            tooltip: 'Réinitialiser l\'agenda',
+          ),
           IconButton(icon: const Icon(Icons.refresh), onPressed: _loadAgenda),
         ],
       ),
@@ -358,8 +410,6 @@ class _DoctorAgendaViewState extends State<DoctorAgendaView> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: _dayTypes.map((t) => Row(children: [
-              Icon(t['icon'] as IconData, color: Colors.white70, size: 14),
-              const SizedBox(width: 4),
               Text(t['label'] as String, style: const TextStyle(color: Colors.white70, fontSize: 12)),
             ])).toList(),
           ),
@@ -423,8 +473,6 @@ class _DoctorAgendaViewState extends State<DoctorAgendaView> {
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                       decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(20)),
                       child: Row(mainAxisSize: MainAxisSize.min, children: [
-                        Icon(typeConfig['icon'] as IconData, color: Colors.white, size: 12),
-                        const SizedBox(width: 4),
                         Text(typeConfig['label'] as String,
                             style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600)),
                       ]),

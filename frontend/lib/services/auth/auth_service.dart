@@ -1,6 +1,7 @@
 import 'package:projet_pfe/core/service/api_service.dart';
 import 'package:projet_pfe/models/Patient/patient.dart';
 import 'package:projet_pfe/models/User/user.dart';
+import 'package:projet_pfe/models/Docteur/docteur.dart';
 
 
 
@@ -23,12 +24,12 @@ class AuthService {
     
     print("DEBUG: meData['user'] = ${meData['user']}");
     User loggedUser = User.fromJson(meData['user']);
-    print("DEBUG: loggedUser.user_role = ${loggedUser.user_role}");
+    print("DEBUG: loggedUser.userRole = ${loggedUser.userRole}");
     
     dynamic profile;
-    if (loggedUser.user_role == 'doctor') {
+    if (loggedUser.userRole == 'doctor') {
       print("DEBUG: Detected DOCTOR role");
-      profile = meData['profile']; 
+      profile = meData['profile'] != null ? Docteur.fromJson(meData['profile']) : null; 
     } else {
       print("DEBUG: Detected PATIENT/OTHER role");
       profile = meData['profile'] != null ? Patient.fromJson(meData['profile']) : null;
@@ -89,8 +90,8 @@ class AuthService {
     User user = User.fromJson(data['user']);
     dynamic profile;
     
-    if (user.user_role == 'doctor') {
-      profile = data['profile'];
+    if (user.userRole == 'doctor') {
+      profile = data['profile'] != null ? Docteur.fromJson(data['profile']) : null;
     } else {
       profile = data['profile'] != null ? Patient.fromJson(data['profile']) : null;
     }
@@ -109,7 +110,7 @@ class AuthService {
     String? phone,
   }) async {
     api.setToken(token);
-    final response = await api.post("/auth/update-profile", {
+    final response = await api.put("/auth/profile", {
       "username": username ?? '',
       "email": email ?? '',
       "address": address ?? '',
@@ -120,8 +121,8 @@ class AuthService {
     User user = User.fromJson(data['user']);
     dynamic profile;
     
-    if (user.user_role == 'doctor') {
-      profile = data['profile'];
+    if (user.userRole == 'doctor') {
+      profile = data['profile'] != null ? Docteur.fromJson(data['profile']) : null;
     } else {
       profile = data['profile'] != null ? Patient.fromJson(data['profile']) : null;
     }
@@ -130,5 +131,19 @@ class AuthService {
       "user": user,
       "profile": profile,
     };
+  }
+
+  Future<bool> deleteAccount() async {
+    try {
+      final response = await api.delete("/auth/delete-account");
+      if (response.statusCode == 200) {
+        api.clearToken();
+        return true;
+      }
+      return false;
+    } catch (e) {
+      print("Erreur suppression compte: $e");
+      return false;
+    }
   }
 }

@@ -14,6 +14,9 @@ import 'package:projet_pfe/widgets/links/forget_password.dart';
 import 'package:projet_pfe/widgets/links/sign_up.dart';
 import 'package:dio/dio.dart';
 import 'package:projet_pfe/core/service/api_service.dart';
+import 'package:provider/provider.dart';
+import 'package:projet_pfe/providers/auth_provider.dart';
+
 
 class Login extends StatefulWidget {
   const Login({super.key});
@@ -30,144 +33,166 @@ class _LoginState extends State<Login> {
   final AuthService authService = AuthService();
   
   @override
+  void initState() {
+    super.initState();
+    // Redirection automatique si déjà connecté
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final auth = context.read<AuthProvider>();
+      if (auth.isAuthenticated) {
+        _navigateToHome(auth);
+      }
+    });
+  }
+
+  void _navigateToHome(AuthProvider auth) {
+    if (auth.user?.userRole == 'doctor') {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (_) => DoctorHome(
+            token: auth.token!, 
+            user: auth.user!
+          ),
+        ),
+      );
+    } else {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (_) => Navigation(
+            token: auth.token!,
+            user: auth.user!,
+            profile: auth.profil,
+          ),
+        ),
+      );
+    }
+  }
+
+  @override
   void dispose() {
     emailController.dispose();
     passwordController.dispose();
     super.dispose();
   }
 
- void _login() async {
-  if (_formKey.currentState!.validate()) {
-    try {
-      final result = await authService.login(
-        emailController.text.trim().toLowerCase(),
-        passwordController.text,
-      );
-      String token = result['token'];
-      User user = result['user'];
-      dynamic profile = result['profile'];
-      
-      // ✅ AJOUTER CETTE LIGNE ICI — enregistre le token pour tous les appels suivants
-      ApiService().setToken(token);
-      
-      print("DEBUG: User Role = ${user.user_role}");
-      print("✅ Token enregistré : $token");
+Future<void> _login() async {
+  // 1. On valide le formulaire
+  if (!_formKey.currentState!.validate()) return;
 
-      if (!mounted) return;
-      
-      // ✅ Enregistrer les infos dans SharedPreferences pour les autres services
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setString('jwt', token);
-      await prefs.setString('userId', user.id.toString());
-      await prefs.setString('username', user.username);
-      await prefs.setString('email', user.email ?? '');
-      await prefs.setString('role', user.user_role ?? 'patient');
+  // 2. On récupère le Provider (sans écouter les changements, juste pour appeler la méthode)
+  final auth = context.read<AuthProvider>();
 
-      if (user.user_role == 'doctor') {
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(
-            builder: (_) => DoctorHome(token: token, user: user),
-          ),
-        );
-      } else {
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(
-            builder: (_) => Navigation(token: token, user: user, profile: profile),
-          ),
-        );
-      }
-      } catch (e) {
-        String message = "Login failed";
-        if (e is DioException) {
-          if (e.response != null && e.response!.data is Map) {
-            message = e.response!.data['message'] ?? 
-                      (e.response!.data['error'] != null ? e.response!.data['error']['message'] : null) ?? 
-                      e.toString();
-          }
-        } else {
-          message = e.toString();
-        }
-        
-        print("ERROR: $message");
-        if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(message)),
-        );
-      }
-    }
+  // 3. On appelle la méthode login du Provider
+  final success = await auth.login(
+    emailController.text.trim(),
+    passwordController.text,
+  );
+
+  // Si le widget n'est plus affiché, on s'arrête
+  if (!mounted) return;
+
+  if (success) {
+    print("DEBUG: Login successful, navigating... Role: ${auth.user?.userRole}");
+    // 4. Si la connexion réussit, on redirige selon le rôle
+    // On utilise les données qui sont maintenant stockées dans le Provider
+    _navigateToHome(auth);
+  } else {
+    // 5. Si ça échoue, on affiche l'erreur du Provider
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(auth.errorMessage ?? 'Email ou mot de passe incorrect.'),
+        backgroundColor: Colors.redAccent,
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
   }
+}
 
   @override
   Widget build(BuildContext context) {
+    final auth = context.watch<AuthProvider>();
+    final isLoading = auth.status == AuthStatus.loading;
     return Scaffold(
-      body: Container(
+      body: SafeArea(
         child: Form(
           key: _formKey,
-          child: Column(
-            children: [
-              const SizedBox(height: 90),
-              const Text(
-                "Welcome",
-                style: TextStyle(
-                  fontSize: 25,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.Textprimary_color,
+          child: SingleChildScrollView(
+            child: Column(
+              children: [
+                const SizedBox(height: 50),
+                const Text(
+                  "Bienvenue",
+                  style: TextStyle(
+                    fontSize: 25,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.Textprimary_color,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 50),
-              Padding(
-                padding: const EdgeInsets.only(left: 25, right: 25),
-                child: Column(
-                  children: [
-                    const Align(
-                      alignment: Alignment.centerLeft,
-                      child: Text(
-                        "Email",
-                        style: TextStyle(
-                          color: AppColors.Textprimary_color,
-                          fontSize: 19,
+                const SizedBox(height: 20),
+                const Text(
+                  "Connectez-vous pour accéder à votre compte.",
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 16,
+                    color: AppColors.Textsecondary_color,
+                  ),
+                ),
+                const SizedBox(height: 40),
+                
+                Padding(
+                  padding: const EdgeInsets.only(left: 25, right: 25),
+                  child: Column(
+                    children: [
+                      const Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          "Email",
+                          style: TextStyle(
+                            color: AppColors.Textprimary_color,
+                            fontSize: 19,
+                          ),
                         ),
                       ),
-                    ),
-                    Customtextfield(
-                      hintText: "enter your email",
-                      controller: emailController,
-                      icon: Icons.email,
-                      validator: Validators.validateEmail,
-                    ),
-                    const SizedBox(height: 30),
-                    const Align(
-                      alignment: Alignment.centerLeft,
-                      child: Text(
-                        "Password",
-                        style: TextStyle(
-                          color: AppColors.Textprimary_color,
-                          fontSize: 19,
+                      Customtextfield(
+                        hintText: "entrez votre e-mail",
+                        controller: emailController,
+                        icon: Icons.email,
+                        validator: Validators.validateEmail,
+                      ),
+                      const SizedBox(height: 30),
+                      const Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          "Mot de passe",
+                          style: TextStyle(
+                            color: AppColors.Textprimary_color,
+                            fontSize: 19,
+                          ),
                         ),
                       ),
-                    ),
-                    Customtextfield(
-                      hintText: "enter your password",
-                      controller: passwordController,
-                      icon: Icons.lock,
-                      isPassword: true,
-                      validator: Validators.validatePassword,
-                    ),
-                    const SizedBox(height: 30),
-                    const ForgetPasswordButton(),
-                    const SizedBox(height: 30),
-                    PrimaryButton(
-                      text: AppStrings.login,
-                      onPressed: _login, // Appel direct à la méthode _login
-                    ),
-                    const SizedBox(height: 30),
-                    const SignUpRow(),
-                  ],
+                      Customtextfield(
+                        hintText: "entrez votre mot de passe",
+                        controller: passwordController,
+                        icon: Icons.lock,
+                        isPassword: true,
+                        validator: Validators.validatePassword,
+                      ),
+                      const SizedBox(height: 30),
+                      const ForgetPasswordButton(),
+                      const SizedBox(height: 30),
+                       PrimaryButton(
+                        text: AppStrings.login,
+                        isLoading: auth.isLoading, // Le bouton tournera si auth.isLoading est vrai
+                        onPressed: _login,         // On garde _login ici
+                     ),
+                      const SizedBox(height: 30),
+                      const SignUpRow(),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

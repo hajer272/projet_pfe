@@ -36,12 +36,12 @@ class _ForgetPasswordState extends State<ForgetPassword> {
       if(mounted) setState(() => _emailSent = true);
       if(mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text("Reset link sent to your email ✔")),
+          const SnackBar(content: Text("Lien de réinitialisation envoyé à votre email ✔")),
         );
       }
     }catch (e){
       setState(() {
-        errorMessage = "Utilisateur non trouvé ou erreur serveur";
+        errorMessage = "User non trouvé ou erreur serveur";
       });
     }finally{
       if(mounted) setState(() => _isLoading = false);
@@ -58,70 +58,72 @@ class _ForgetPasswordState extends State<ForgetPassword> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background_color,
-      body: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 25, vertical: 50),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              children: [
-                const SizedBox(height: 90),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 25, vertical: 30),
+            child: Form(
+              key: _formKey,
+              child: Column(
+                children: [
+                  const SizedBox(height: 50),
 
-                const Text(
-                  "Forget Password",
-                  style: TextStyle(
-                    fontSize: 25,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.Textprimary_color,
-                  ),
-                ),
-
-                const SizedBox(height: 30),
-
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    "Email",
+                  const Text(
+                    "Mot de passe oublié",
                     style: TextStyle(
+                      fontSize: 25,
+                      fontWeight: FontWeight.bold,
                       color: AppColors.Textprimary_color,
-                      fontSize: 19,
                     ),
                   ),
-                ),
 
-                const SizedBox(height: 10),
+                  const SizedBox(height: 30),
 
-                Customtextfield(
-                  hintText: "enter your email",
-                  controller: emailController,
-                  icon: Icons.email,
-                  validator: Validators.validateEmail,
-                ),
-
-                const SizedBox(height: 90),
-
-                _isLoading 
-                  ? const CircularProgressIndicator(color: AppColors.primary_color)
-                  : PrimaryButton(
-                      text: AppStrings.send_link,
-                      onPressed: () {
-                        if (_formKey.currentState!.validate()) {
-                          _sendReset();
-                        }
-                      },
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      "Email",
+                      style: TextStyle(
+                        color: AppColors.Textprimary_color,
+                        fontSize: 19,
+                      ),
                     ),
-                if (errorMessage != null) 
-                  Padding(
-                    padding: const EdgeInsets.only(top: 20),
-                    child: Text(errorMessage!, style: const TextStyle(color: Colors.red)),
                   ),
-                if (_emailSent)
-                  const Padding(
-                    padding: const EdgeInsets.only(top: 20),
-                    child: Text("Email envoyé ! Vérifiez votre boîte de réception.", 
-                      style: TextStyle(color: Colors.green, fontWeight: FontWeight.bold)),
+
+                  const SizedBox(height: 10),
+
+                  Customtextfield(
+                    hintText: "entrez votre email",
+                    controller: emailController,
+                    icon: Icons.email,
+                    validator: Validators.validateEmail,
                   ),
-              ],
+
+                  const SizedBox(height: 60),
+
+                  _isLoading 
+                    ? const CircularProgressIndicator(color: AppColors.primary_color)
+                    : PrimaryButton(
+                        text: AppStrings.send_link,
+                        onPressed: () {
+                          if (_formKey.currentState!.validate()) {
+                            _sendReset();
+                          }
+                        },
+                      ),
+                  if (errorMessage != null) 
+                    Padding(
+                      padding: const EdgeInsets.only(top: 20),
+                      child: Text(errorMessage!, style: const TextStyle(color: Colors.red)),
+                    ),
+                  if (_emailSent)
+                    const Padding(
+                      padding: EdgeInsets.only(top: 20),
+                      child: Text("Email envoyé ! Vérifiez votre boîte de réception.", 
+                        style: TextStyle(color: Colors.green, fontWeight: FontWeight.bold)),
+                    ),
+                ],
+              ),
             ),
           ),
         ),

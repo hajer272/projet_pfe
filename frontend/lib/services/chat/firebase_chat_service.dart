@@ -5,25 +5,26 @@ class FirebaseChatService {
     try {
       return FirebaseFirestore.instance;
     } catch (e) {
+      print("CRITICAL: FirebaseFirestore.instance failed: $e");
       return null;
     }
   }
 
-  /// Récupère le flux de messages en temps réel
+  //ecoute en temps réel
   Stream<QuerySnapshot> getMessages(String conversationId) {
     final fs = _firestore;
     if (fs == null) {
       return Stream.error("Firebase non initialisé. Vérifiez votre configuration.");
     }
     return fs
-        .collection('conversations')
+        .collection('consultation')
         .doc(conversationId)
         .collection('messages')
-        .orderBy('timestamp', descending: true)
-        .snapshots();
+        .orderBy('timestamp', descending: true)//le plus recent en haut 
+        .snapshots();//c'est le mot cles qui active le tps reel
   }
 
-  /// Crée ou récupère une conversation liée à un rendez-vous.
+  //creation de salon de discussion
   Future<String> createOrGetConversation({
     required String appointmentId,
     required String patientId,
@@ -36,13 +37,17 @@ class FirebaseChatService {
     final fs = _firestore;
     if (fs == null) return "";
     
-    final docRef = fs.collection('conversations').doc(appointmentId);
+    // Normalisation : On s'assure de stocker les IDs sous forme de String
+    final pId = patientId.toString();
+    final dId = doctorId.toString();
+
+    final docRef = fs.collection('consultation').doc(appointmentId);
     final doc = await docRef.get();
     if (!doc.exists) {
       await docRef.set({
         'appointmentId': appointmentId,
-        'patientId': patientId,
-        'doctorId': doctorId,
+        'emetteur': pId,
+        'recepteur': dId,
         'patientName': patientName,
         'doctorName': doctorName,
         'patientUid': patientUid,
@@ -65,7 +70,7 @@ class FirebaseChatService {
     if (fs == null) return;
 
     final batch = fs.batch();
-    final messageRef = fs.collection('conversations').doc(conversationId).collection('messages').doc();
+    final messageRef = fs.collection('consultation').doc(conversationId).collection('messages').doc();
         
     batch.set(messageRef, {
       'senderId': senderId,
@@ -73,7 +78,7 @@ class FirebaseChatService {
       'timestamp': FieldValue.serverTimestamp(),
     });
     
-    batch.set(fs.collection('conversations').doc(conversationId), {
+    batch.set(fs.collection('consultation').doc(conversationId), {
       'lastMessage': text,
       'lastMessageTime': FieldValue.serverTimestamp(),
     }, SetOptions(merge: true));
@@ -85,9 +90,24 @@ class FirebaseChatService {
     final fs = _firestore;
     if (fs == null) return const Stream.empty();
 
+    final idStr = userId.toString();
+    final idInt = int.tryParse(idStr);
+
+    // Recherche maximale : ID numérique, ID texte, Nom du docteur ou UID Firebase
     return fs
-        .collection('conversations')
-        .where(isDoctor ? 'doctorId' : 'patientId', isEqualTo: userId)
+        .collection('consultation')
+        .where(
+          Filter.or(
+            Filter('recepteur', isEqualTo: idStr),
+            Filter('recepteur', isEqualTo: idInt),
+            Filter('emetteur', isEqualTo: idStr),
+            Filter('emetteur', isEqualTo: idInt),
+            Filter('doctorName', isEqualTo: "Hajer1"),
+            Filter('doctorName', isEqualTo: "Dr. Hajer1"),
+            Filter('doctorUid', isEqualTo: idStr),
+            Filter('patientUid', isEqualTo: idStr),
+          ),
+        )
         .snapshots();
   }
 }

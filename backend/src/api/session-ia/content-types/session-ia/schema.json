@@ -1,0 +1,36 @@
+﻿{
+  "kind": "collectionType",
+  "collectionName": "ai_sessions",
+  "info": {
+    "singularName": "session-ia",
+    "pluralName": "sessions-ia",
+    "displayName": "Session IA"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "titre": {
+      "type": "string",
+      "columnName": "title"
+    },
+    "user": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "plugin::users-permissions.user",
+      "columnName": "user"
+    },
+    "identifiant_session": {
+      "type": "string",
+      "columnName": "sessionId"
+    },
+    "conversations_ia": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::conversation-ia.conversation-ia",
+      "mappedBy": "session_ia",
+      "columnName": "ai_conversations"
+    }
+  }
+}

@@ -8,7 +8,6 @@ import 'package:projet_pfe/core/constants/app_colors.dart';
 import 'package:projet_pfe/views/auth/login.dart';
 import 'package:projet_pfe/views/navigation/navigation.dart';
 import 'package:projet_pfe/widgets/input/customTextfield.dart';
-import 'package:projet_pfe/models/User/user.dart';
 import 'package:projet_pfe/models/Patient/patient.dart';
 import 'package:dio/dio.dart'; // Import pour DioException
 
@@ -121,19 +120,28 @@ class _RegisterState extends State<Register> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background_color,
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(25),
-        child: Form(
-          key: _formKey,
-          child: Column(
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(25),
+          child: Form(
+            key: _formKey,
+            child: Column(
             children: [
-              const SizedBox(height: 90),
+              const SizedBox(height: 40),
 
               const Text(
-                "Sign Up",
+                "S'inscrire",
                 style: TextStyle(fontSize: 25, fontWeight: FontWeight.bold),
               ),
+               const SizedBox(height: 10),
+               const Text(
+                "Créez un compte pour accéder à toutes les fonctionnalités de l'application.",
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 16, color: AppColors.Textsecondary_color),
+               ),
                const SizedBox(height: 20),
+
+
 
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 25),
@@ -142,7 +150,7 @@ class _RegisterState extends State<Register> {
                     Align(
                       alignment: Alignment.centerLeft,
                       child: Text(
-                        "Name",
+                        "Nom",
                         style: TextStyle(
                           color: AppColors.Textprimary_color,
                           fontSize: 19,
@@ -151,12 +159,12 @@ class _RegisterState extends State<Register> {
                     ),
 
                     Customtextfield(
-                      hintText: "Name",
+                      hintText: "Nom",
                       controller: nameController,
                       icon: Icons.person,
                       validator: (value) =>
                           value == null || value.isEmpty
-                              ? "Name is required"
+                              ? "Le nom est requis"
                               : null,
                     ),
 
@@ -165,7 +173,7 @@ class _RegisterState extends State<Register> {
                     Align(
                       alignment: Alignment.centerLeft,
                       child: Text(
-                        "First Name",
+                        "Prénom",
                         style: TextStyle(
                           color: AppColors.Textprimary_color,
                           fontSize: 19,
@@ -174,11 +182,11 @@ class _RegisterState extends State<Register> {
                     ),
 
                     Customtextfield(
-                      hintText: "First Name",
+                      hintText: "Prénom",
                       controller: firstNameController,
                       icon: Icons.person_outline,
                       validator: (value) => value == null || value.isEmpty
-                          ? "First Name is required"
+                          ? "Le prénom est requis"
                           : null,
                     ),
 
@@ -207,7 +215,7 @@ class _RegisterState extends State<Register> {
                     Align(
                       alignment: Alignment.centerLeft,
                       child: Text(
-                        "Password",
+                        "Mot de passe",
                         style: TextStyle(
                           color: AppColors.Textprimary_color,
                           fontSize: 19,
@@ -216,7 +224,7 @@ class _RegisterState extends State<Register> {
                     ),
 
                     Customtextfield(
-                      hintText: "Password",
+                      hintText: "Mot de passe",
                       controller: passwordController,
                       icon: Icons.lock,
                       isPassword: true,
@@ -228,7 +236,7 @@ class _RegisterState extends State<Register> {
                     Align(
                       alignment: Alignment.centerLeft,
                       child: Text(
-                        "Confirm Password",
+                        "Confirmer le mot de passe",
                         style: TextStyle(
                           color: AppColors.Textprimary_color,
                           fontSize: 19,
@@ -237,7 +245,7 @@ class _RegisterState extends State<Register> {
                     ),
 
                     Customtextfield(
-                      hintText: "Confirm Password",
+                      hintText: "Confirmer le mot de passe",
                       controller: confirmPasswordController,
                       icon: Icons.lock_outline,
                       isPassword: true,
@@ -259,12 +267,12 @@ class _RegisterState extends State<Register> {
                       onPressed: register,
                     ),
 
-              const SizedBox(height: 20),
+              const SizedBox(height: 5),
 
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Text("Already registered?"),
+                   const Text("Déjà inscrit ?"),
                   TextButton(
                     onPressed: () {
                       Navigator.push(
@@ -274,8 +282,8 @@ class _RegisterState extends State<Register> {
                         ),
                       );
                     },
-                    child: const Text(
-                      "Login",
+                     child: const Text(
+                      "Connexion",
                       style: TextStyle(color: AppColors.primary_color),
                     ),
                   ),
@@ -284,6 +292,7 @@ class _RegisterState extends State<Register> {
             ],
           ),
         ),
+      ),
       ),
     );
   }

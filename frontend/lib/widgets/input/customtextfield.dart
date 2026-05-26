@@ -46,8 +46,8 @@ class _CustomtextfieldState extends State<Customtextfield> {
             ? IconButton(
                 icon: Icon(
                   obscureText
-                      ? Icons.visibility
-                      : Icons.visibility_off,
+                      ? Icons.visibility_off
+                      : Icons.visibility,
                       color: AppColors.primary_color,
                 ),
                 onPressed: () {
@@ -61,6 +61,10 @@ class _CustomtextfieldState extends State<Customtextfield> {
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(17),
           borderSide: BorderSide.none,
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(17),
+          borderSide: const BorderSide(color: AppColors.primary_color, width: 2),
         ),
       ),
     );

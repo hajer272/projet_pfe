@@ -52,7 +52,8 @@ const loadAvailableSlots = async (strapi, { dateStr = null, doctorId = null } = 
     if (!s.plan_journee) return false;
     if (s.plan_journee.type_journee === 'Repos') return false;
     if (dateStr && s.plan_journee.date !== dateStr) return false;
-    if (s.rendez_vous && s.rendez_vous.statut_rendez_vous !== 'ANNULE') return false;
+    // Exclure les créneaux déjà réservés (si un RDV existe et n'est pas annulé)
+    if (s.rendez_vous && s.rendez_vous.statut_rendez_vous !== 'CANCELLED') return false;
     if (doctorId) {
       const slotDoctorId = s.plan_journee?.agenda_semaine?.docteur?.id;
       if (slotDoctorId && slotDoctorId !== doctorId) return false;
@@ -85,13 +86,27 @@ module.exports = ({ strapi }) => ({
 
     const today = toLocalDateStr();
     const systemPrompt = `Tu es un assistant intelligent pour une application de santé.
-Analyse la question et retourne UNIQUEMENT un objet JSON valide.
-La date d'aujourd'hui est : ${today}.
+Analyse la question de l'utilisateur et retourne UNIQUEMENT un objet JSON valide contenant l'intention détectée et les entités.
 
-IMPORTANT :
-- Si l'utilisateur décrit un symptôme, une douleur ou un état de santé (ex: mal de ventre, douleur, problème de cœur, grossesse, fièvre), utilise l'intention "read_categories" pour qu'on puisse lui proposer la bonne spécialité médicale.
-- Extraits le nom du docteur si mentionné (doctor_nom).
-Intentions : read_doctors, read_categories, read_appointments, read_statistiques, check_doctor_disponible, create_appointment, cancel_appointment, find_available_slot, navigate, general.`;
+Format JSON attendu :
+{
+  "intent": "read_doctors" | "read_categories" | "read_appointments" | "read_statistiques" | "check_doctor_disponible" | "create_appointment" | "cancel_appointment" | "find_available_slot" | "navigate" | "general",
+  "entities": {
+    "doctor_nom": "nom du docteur si mentionné (ou null)",
+    "categorie": "nom de la catégorie/spécialité médicale si mentionnée (ex: Cardiologie) (ou null)",
+    "date": "date mentionnée au format YYYY-MM-DD (ou null)",
+    "heure": "heure mentionnée au format HH:MM (ou null)"
+  }
+}
+
+Règles d'intentions :
+1. "read_doctors" : L'utilisateur veut la liste des médecins, recherche un médecin particulier ou recherche des médecins d'une spécialité/catégorie précise (ex: "liste des cardiologues", "docteurs en cardiologie"). Renseigne l'entité "categorie" ou "doctor_nom".
+2. "read_categories" : L'utilisateur cherche les spécialités médicales disponibles ou décrit un symptôme/une douleur (ex: "j'ai mal au ventre", "problème de cœur", "fièvre") pour savoir quel spécialiste consulter.
+3. "find_available_slot" : L'utilisateur demande les créneaux disponibles ou libres (ex: "créneaux libres", "voir les disponibilités").
+4. "check_doctor_disponible" : L'utilisateur veut voir les disponibilités d'un docteur spécifique à une date précise.
+5. "create_appointment" : L'utilisateur veut planifier, réserver ou prendre un rendez-vous.
+6. "cancel_appointment" : L'utilisateur veut annuler un rendez-vous.
+7. "general" : Salutations, questions diverses, remerciements, etc.`;
 
     const response = await axios.post(
       OPENROUTER_URL,
@@ -129,28 +144,73 @@ Intentions : read_doctors, read_categories, read_appointments, read_statistiques
   },
 
   async executeAction(intentData, userId) {
-    const { intent, entities } = intentData;
+    const { intent, entities = {} } = intentData || {};
     const today = toLocalDateStr();
 
     switch (intent) {
       case 'read_doctors': {
-        const filters = {};
-        if (entities.doctor_nom) filters.nom = { $containsi: entities.doctor_nom };
-        const data = await strapi.entityService.findMany('api::docteur.docteur', {
-          fields: ['id', 'nom', 'adresse', 'telephone', 'specialite'],
-          filters,
-          populate: { categorie: { fields: ['id', 'nom'] } },
-          limit: 20,
+        // Utiliser db.query pour garantir la lecture correcte via les tables de liaison
+        const doctorFilters = {};
+        if (entities.doctor_nom) {
+          doctorFilters.nom = { $containsi: entities.doctor_nom };
+        }
+        let rawDoctors = await strapi.db.query('api::docteur.docteur').findMany({
+          where: doctorFilters,
+          populate: ['categorie'],
+          limit: 50,
         });
-        return { type: 'read_doctors', data };
+
+        if (entities.categorie) {
+          const searchCat = entities.categorie.toLowerCase().trim();
+          rawDoctors = rawDoctors.filter(d => 
+            d.categorie && d.categorie.nom && d.categorie.nom.toLowerCase().includes(searchCat)
+          );
+        }
+
+        const doctorsFormatted = rawDoctors.map(d => ({
+          nom: d.nom || '(nom non renseigné)',
+          specialite: d.specialite || d.categorie?.nom || 'Médecine Générale',
+          categorie: d.categorie?.nom || null,
+          telephone: d.telephone || null,
+          adresse: d.adresse || null,
+        }));
+        return { type: 'read_doctors', data: doctorsFormatted };
       }
       case 'read_categories': {
-        const data = await strapi.entityService.findMany('api::categorie.categorie', {
-          fields: ['id', 'nom', 'description'],
-          populate: { docteurs: { fields: ['id', 'nom', 'specialite', 'telephone'] } },
+        // Requête inverse : charger les docteurs AVEC leur catégorie (plus fiable)
+        const allDoctors = await strapi.db.query('api::docteur.docteur').findMany({
+          populate: ['categorie'],
+          limit: 50,
+        });
+        // Grouper par catégorie manuellement
+        const categoriesMap = {};
+        for (const d of allDoctors) {
+          const catNom = d.categorie?.nom || 'Sans catégorie';
+          if (!categoriesMap[catNom]) {
+            categoriesMap[catNom] = {
+              categorie: catNom,
+              medecins: []
+            };
+          }
+          categoriesMap[catNom].medecins.push({
+            nom: d.nom || '(nom non renseigné)',
+            specialite: d.specialite || catNom,
+            telephone: d.telephone || null,
+            adresse: d.adresse || null,
+          });
+        }
+        // Ajouter aussi les catégories sans médecins
+        const allCats = await strapi.db.query('api::categorie.categorie').findMany({
+          select: ['nom', 'description'],
           limit: 20,
         });
-        return { type: 'read_categories', data };
+        for (const cat of allCats) {
+          if (!categoriesMap[cat.nom]) {
+            categoriesMap[cat.nom] = { categorie: cat.nom, medecins: [] };
+          }
+        }
+        const formatted = Object.values(categoriesMap);
+        return { type: 'read_categories', data: formatted };
       }
       case 'read_appointments': {
         const filters = {};
@@ -180,6 +240,24 @@ Intentions : read_doctors, read_categories, read_appointments, read_statistiques
         const slots = await loadAvailableSlots(strapi, { dateStr, doctorId });
         return { type: 'doctor_disponible', data: { date: dateStr, slots, docteur: doctorNom } };
       }
+      case 'find_available_slot': {
+        const dateStr = entities.date ?? toLocalDateStr();
+        let doctorId = null;
+        let doctorNom = entities.doctor_nom ?? null;
+        if (entities.doctor_nom) {
+          const doctors = await strapi.entityService.findMany('api::docteur.docteur', {
+            fields: ['id', 'nom'],
+            filters: { nom: { $containsi: entities.doctor_nom } },
+            limit: 1,
+          });
+          if (doctors.length > 0) {
+            doctorId = doctors[0].id;
+            doctorNom = doctors[0].nom;
+          }
+        }
+        const slots = await loadAvailableSlots(strapi, { dateStr, doctorId });
+        return { type: 'available_slots', data: { date: dateStr, slots, docteur: doctorNom } };
+      }
       default:
         return null;
     }
@@ -187,24 +265,48 @@ Intentions : read_doctors, read_categories, read_appointments, read_statistiques
 
   async generateResponse(question, intentData, actionResult, conversationHistory = []) {
     const today = toLocalDateStr();
-    const systemContent = `Tu es l'Assistant IA, un assistant médical intelligent et bienveillant pour notre application de santé.
-Tu réponds TOUJOURS en français, de façon claire, chaleureuse et professionnelle.
-Ne te donne JAMAIS de nom de marque ou de robot spécifique (comme MedBot ou autre). Réfère-toi à toi-même uniquement sous le nom de "l'Assistant IA".
+    
+    // Formater le contexte de façon lisible et structurée
+    let dataStr = "Aucune donnée disponible dans la base de données pour cette requête.";
+    if (actionResult && actionResult.data) {
+      const dataVal = actionResult.data;
+      if (Array.isArray(dataVal)) {
+        if (dataVal.length > 0) {
+          dataStr = JSON.stringify(dataVal, null, 2);
+        }
+      } else if (dataVal && typeof dataVal === 'object' && Object.keys(dataVal).length > 0) {
+        dataStr = JSON.stringify(dataVal, null, 2);
+      }
+    }
 
+    const contextSection = `
+
+=== DONNÉES RÉELLES DE LA BASE DE DONNÉES ===
+Ces données sont les SEULES informations valides de l'application. N'utilise QUE ces données.
+${dataStr}
+=== FIN DES DONNÉES ===`;
+
+    const systemContent = `Tu es l'Assistant IA d'une application de santé.
+Tu réponds TOUJOURS en français, de façon claire et professionnelle.
 Date d'aujourd'hui : ${today}.
 
-Règles de réponse cruciales :
-1. Salutations : Si l'utilisateur te dit bonjour ou te salue, réponds poliment et chaleureusement (ex: "Bonjour ! Comment puis-je vous aider aujourd'hui ?").
-2. Utilisation des données réelles de la base de données : Base tes réponses uniquement sur les informations réelles issues de l'application (médecins, catégories) passées dans les données disponibles. N'invente jamais de médecins ou de catégories imaginaires.
-3. Correspondance des symptômes : Si l'utilisateur te décrit un symptôme ou un état (ex: mal de ventre, douleur, anxiété, grossesse, problème cardiaque), trouve la catégorie médicale correspondante dans les données réelles et dis-lui : "Vous pouvez consulter la catégorie [Nom de la catégorie] qui contient les médecins [Nom des médecins associés avec leurs détails]...".
-4. Prise de rendez-vous : Explique-lui qu'il peut planifier un rendez-vous ou voir les créneaux libres via l'interface de l'application.
+RÈGLES ABSOLUES — NE JAMAIS ENFREINDRE :
+1. Tu n'inventes JAMAIS de médecin, de spécialité, d'adresse, de téléphone, d'email ou de langue.
+2. Si aucun médecin n'est présent dans les DONNÉES RÉELLES ci-dessous pour la catégorie/spécialité demandée (ou si la section indique "Aucune donnée disponible"), réponds simplement : "Aucun médecin disponible pour cette spécialité pour le moment".
+3. Tu utilises UNIQUEMENT les informations présentes dans la section "DONNÉES RÉELLES" ci-dessous.
+4. Ne complète JAMAIS les informations manquantes avec des données inventées.
+5. Si une information (email, langues, etc.) n'est pas présente dans les données réelles, ne l'invente pas et ne la mentionne pas.
 
-Sois toujours encourageant, empathique et professionnel.`;
-    let contextMessage = actionResult && actionResult.data 
-      ? JSON.stringify(actionResult.data) 
-      : null;
-    const userContent = contextMessage 
-      ? `Question : ${question}\n\nDonnées disponibles : ${contextMessage}`
+RÈGLES DE RÉPONSE :
+- Salutations : Réponds poliment (ex: "Bonjour ! Comment puis-je vous aider ?").
+- Symptômes : Trouve la spécialité médicale correspondante dans les données réelles uniquement.
+- Prise de rendez-vous : Indique à l'utilisateur qu'il peut planifier via l'interface de l'application.
+- Sois encourageant, empathique et professionnel.
+
+${contextSection}`;
+
+    const userContent = contextSection 
+      ? `Question de l'utilisateur : ${question}`
       : question;
 
     const response = await axios.post(OPENROUTER_URL, {
@@ -214,8 +316,8 @@ Sois toujours encourageant, empathique et professionnel.`;
         ...conversationHistory.slice(-4),
         { role: 'user', content: userContent },
       ],
-      max_tokens: 300,
-      temperature: 0.7,
+      max_tokens: 400,
+      temperature: 0.1,
     }, {
       headers: {
         Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`,
@@ -274,11 +376,17 @@ Sois toujours encourageant, empathique et professionnel.`;
 
   async getSessions(userId) {
     if (!userId) return [];
-    return await strapi.entityService.findMany('api::session-ia.session-ia', {
+    const results = await strapi.entityService.findMany('api::session-ia.session-ia', {
       filters: { user: userId },
       sort: { createdAt: 'desc' },
       fields: ['id', 'identifiant_session', 'titre', 'createdAt'],
     });
+    return results.map(r => ({
+      id: r.id,
+      sessionId: r.identifiant_session,
+      title: r.titre,
+      createdAt: r.createdAt
+    }));
   },
 
   async processChat({ question, conversationHistory, sessionId, userId }) {

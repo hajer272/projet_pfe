@@ -292,22 +292,42 @@ module.exports = createCoreController('api::rendez-vous.rendez-vous', ({ strapi 
   async getPatientRecord(ctx) {
     const { id } = ctx.params;
     try {
+      // Trouver d'abord le patient par son id (entier) ou documentId (string)
+      const patient = await strapi.db.query('api::patient.patient').findOne({
+        where: {
+          $or: [
+            { id: isNaN(id) ? -1 : parseInt(id) },
+            { documentId: id }
+          ]
+        }
+      });
+
+      if (!patient) {
+        ctx.status = 404;
+        return ctx.body = { message: "Patient introuvable" };
+      }
+
       let record = await strapi.db.query('api::dossier-medical.dossier-medical').findOne({
-        where: { patient: id }
+        where: { patient: patient.id }
       });
 
       if (!record) {
         record = await strapi.db.query('api::dossier-medical.dossier-medical').create({
           data: { 
-            patient: id, 
+            patient: patient.id, 
             publishedAt: new Date(),
             historique: "",
-            allergies: ""
+            allergies: "",
+            ordonnance: "",
+            analyses: "",
+            radios: "",
+            medicaments: ""
           }
         });
       }
       ctx.send({ data: record });
     } catch (err) {
+      console.error("Error in getPatientRecord:", err.message);
       ctx.throw(400, err.message);
     }
   },
@@ -316,19 +336,38 @@ module.exports = createCoreController('api::rendez-vous.rendez-vous', ({ strapi 
     const { id } = ctx.params;
     const { data } = ctx.request.body;
     try {
-      // Trouver d'abord le dossier médical associé à cet ID de patient
+      // Trouver d'abord le patient par son id (entier) ou documentId (string)
+      const patient = await strapi.db.query('api::patient.patient').findOne({
+        where: {
+          $or: [
+            { id: isNaN(id) ? -1 : parseInt(id) },
+            { documentId: id }
+          ]
+        }
+      });
+
+      if (!patient) {
+        ctx.status = 404;
+        return ctx.body = { message: "Patient introuvable" };
+      }
+
+      // Trouver le dossier médical associé à ce patient (via son ID entier)
       let record = await strapi.db.query('api::dossier-medical.dossier-medical').findOne({
-        where: { patient: id }
+        where: { patient: patient.id }
       });
 
       if (!record) {
-        // Si le dossier n'existe pas encore, on le crée automatiquement
+        // Si le dossier n'existe pas encore, on le crée automatiquement avec tous les champs
         record = await strapi.db.query('api::dossier-medical.dossier-medical').create({
           data: { 
-            patient: id, 
+            patient: patient.id, 
             publishedAt: new Date(),
             historique: data.historique || "",
-            allergies: data.allergies || ""
+            allergies: data.allergies || "",
+            ordonnance: data.ordonnance || "",
+            analyses: data.analyses || "",
+            radios: data.radios || "",
+            medicaments: data.medicaments || ""
           }
         });
       } else {

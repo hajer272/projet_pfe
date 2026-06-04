@@ -134,11 +134,11 @@ module.exports = createCoreService('api::rendez-vous.rendez-vous', ({ strapi }) 
 
   async cancelAppointment(appointmentId, userAuthId) {
     const user = await strapi.db.query("plugin::users-permissions.user").findOne({
-      where: { $or: [{ id: userAuthId }, { documentId: userAuthId }] },
-      populate: ['patient']
+      where: { $or: [{ id: userAuthId }, { documentId: userAuthId }] }
     });
     
-    const role = user?.user_role?.toLowerCase();
+    if (!user) throw new Error('Utilisateur introuvable.');
+    const role = user.user_role?.toLowerCase();
     const isStaff = ['admin', 'doctor', 'receptionist'].includes(role);
 
     const appointment = await strapi.db.query('api::rendez-vous.rendez-vous').findOne({
@@ -149,11 +149,15 @@ module.exports = createCoreService('api::rendez-vous.rendez-vous', ({ strapi }) 
     if (!appointment) throw new Error('Rendez-vous introuvable.');
 
     if (role === 'patient') {
-      if (!user.patient || appointment.patient?.id !== user.patient.id) {
+      const patientProfile = await strapi.db.query('api::patient.patient').findOne({
+        where: { user: user.id }
+      });
+
+      if (!patientProfile || appointment.patient?.id !== patientProfile.id) {
         throw new Error("Vous n'êtes pas autorisé à annuler ce rendez-vous car il ne vous appartient pas.");
       }
       
-      // Règle de l'heure pour le patient
+      // Règle de l'heure pour le patient : dans l'heure qui suit la création
       const createdAt = new Date(appointment.createdAt);
       const now = new Date();
       const diffHours = (now - createdAt) / (1000 * 60 * 60);
@@ -172,12 +176,18 @@ module.exports = createCoreService('api::rendez-vous.rendez-vous', ({ strapi }) 
       populate: ['creneau_horaire', 'docteur', 'patient']
     });
 
-    if (appointment.creneau_horaire?.documentId) {
-      await strapi.documents('api::creneau-horaire.creneau-horaire').update({
-        documentId: appointment.creneau_horaire.documentId,
-        data: { est_actif: true },
-        status: 'published'
-      });
+    if (appointment.creneau_horaire) {
+      const slotId = appointment.creneau_horaire.id;
+      if (slotId) {
+        await strapi.db.query('api::creneau-horaire.creneau-horaire').update({
+          where: { id: slotId },
+          data: { 
+            est_actif: true,
+            rendez_vous: null
+          }
+        });
+        console.log(`DEBUG: Slot ID ${slotId} liberated (est_actif=true, rendez_vous=null)`);
+      }
     }
 
     return cancelled;

@@ -1,46 +1,103 @@
-import 'dart:typed_data';
+import 'dart:io';
+import 'package:flutter/material.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 class PdfGenerator {
+
+  /// Sauvegarde les bytes PDF directement dans le dossier Downloads de l'appareil.
+  /// Retourne le chemin du fichier sauvegardé, ou null en cas d'échec.
+  static Future<String?> _savePdfToDownloads(List<int> bytes, String filename) async {
+    try {
+      if (Platform.isAndroid) {
+        // Demander la permission d'écriture (nécessaire pour Android < 10)
+        await Permission.storage.request();
+        
+        // Sur Android 10+ (API 29+), les dossiers publics sont accessibles sans permission
+        // On essaie directement le dossier Downloads
+        final downloadsDir = Directory('/storage/emulated/0/Download');
+        if (await downloadsDir.exists()) {
+          final file = File('${downloadsDir.path}/$filename');
+          await file.writeAsBytes(bytes);
+          return file.path;
+        }
+
+        // Fallback: dossier externe de l'application
+        final extDir = await getExternalStorageDirectory();
+        if (extDir != null) {
+          final file = File('${extDir.path}/$filename');
+          await file.writeAsBytes(bytes);
+          return file.path;
+        }
+      }
+
+      // Fallback universel: dossier documents de l'application
+      final appDir = await getApplicationDocumentsDirectory();
+      final file = File('${appDir.path}/$filename');
+      await file.writeAsBytes(bytes);
+      return file.path;
+    } catch (e) {
+      debugPrint('Erreur sauvegarde PDF: $e');
+      return null;
+    }
+  }
+
   static Future<void> generateAppointmentPdf(Map<String, dynamic> apt) async {
-    final pdf = pw.Document();//conteneur du pdf
+    final pdf = pw.Document();
 
-    final doctor = apt['doctor'];
+    final doctor = apt['doctor'] ?? apt['docteur'];
     final patient = apt['patient'];
-    final date = apt['appointmentDate']?.toString().split('T')[0] ?? "N/A";
-    final time = apt['time_slot']?['startTime']?.toString().substring(0, 5) ?? "N/A";
-    //gestion des noms manquants
-    final String doctorName = doctor?['nom'] ?? (doctor?['user']?['username'] ?? 'Médecin');
-    final String patientName = patient?['nom'] ?? (patient?['user']?['username'] ?? 'Patient');
+    final date = apt['appointmentDate']?.toString().split('T')[0]
+        ?? apt['date_rendez_vous']?.toString().split('T')[0]
+        ?? "N/A";
+    final slot = apt['time_slot'] ?? apt['creneau_horaire'];
+    final time = slot?['startTime']?.toString().substring(0, 5) ?? "N/A";
 
-    pdf.addPage(//nzid page a4
+    final String doctorName = apt['doctorName']
+        ?? doctor?['nom']
+        ?? doctor?['user']?['username']
+        ?? 'Medecin';
+    final String patientName = patient?['nom']
+        ?? patient?['user']?['username']
+        ?? 'Patient';
+    final String specialite = apt['specialite']
+        ?? doctor?['specialite']
+        ?? 'Medecine Generale';
+
+    final fontRegular = await PdfGoogleFonts.robotoRegular();
+    final fontBold = await PdfGoogleFonts.robotoBold();
+
+    pdf.addPage(
       pw.Page(
         pageFormat: PdfPageFormat.a4,
         margin: const pw.EdgeInsets.all(32),
-        build: (pw.Context context) {//le contenu de la page
+        pageTheme: pw.PageTheme(
+          theme: pw.ThemeData.withFont(base: fontRegular, bold: fontBold),
+        ),
+        build: (pw.Context context) {
           return pw.Column(
             crossAxisAlignment: pw.CrossAxisAlignment.start,
             children: [
-              //Header avec Logo Texte
               pw.Row(
                 mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
                 children: [
                   pw.Column(
                     crossAxisAlignment: pw.CrossAxisAlignment.start,
                     children: [
-                      pw.Text("DR. ${doctorName.toUpperCase()}", 
-                        style: pw.TextStyle(fontSize: 22, fontWeight: pw.FontWeight.bold, color: PdfColors.blue900)),
-                      pw.Text(doctor?['specialite'] ?? "Médecine Générale", 
-                        style: pw.TextStyle(fontSize: 14, color: PdfColors.grey700)),
+                      pw.Text("DR. ${doctorName.toUpperCase()}",
+                          style: pw.TextStyle(fontSize: 22, fontWeight: pw.FontWeight.bold, color: PdfColors.blue900)),
+                      pw.Text(specialite,
+                          style: pw.TextStyle(fontSize: 14, color: PdfColors.grey700)),
                     ],
                   ),
                   pw.Column(
                     crossAxisAlignment: pw.CrossAxisAlignment.end,
                     children: [
-                      pw.Text("CLINIQUE", 
-                        style: pw.TextStyle(fontSize: 16, fontWeight: pw.FontWeight.bold, color: PdfColors.blue900)),
+                      pw.Text("CLINIQUE",
+                          style: pw.TextStyle(fontSize: 16, fontWeight: pw.FontWeight.bold, color: PdfColors.blue900)),
                       pw.Text("Contact: +216 12345678", style: const pw.TextStyle(fontSize: 10)),
                     ],
                   ),
@@ -49,21 +106,16 @@ class PdfGenerator {
               pw.SizedBox(height: 10),
               pw.Divider(thickness: 1.5, color: PdfColors.blue900),
               pw.SizedBox(height: 30),
-
-              // Title principal
               pw.Container(
                 width: double.infinity,
                 padding: const pw.EdgeInsets.all(12),
                 decoration: const pw.BoxDecoration(color: PdfColors.blue50),
                 child: pw.Center(
-                  child: pw.Text("Dossier médical", 
-                    style: pw.TextStyle(fontSize: 16, fontWeight: pw.FontWeight.bold, color: PdfColors.blue900)
-                  ),
+                  child: pw.Text("Dossier medical",
+                      style: pw.TextStyle(fontSize: 16, fontWeight: pw.FontWeight.bold, color: PdfColors.blue900)),
                 ),
               ),
               pw.SizedBox(height: 30),
-
-              // Patient & Appointment Info
               pw.Row(
                 crossAxisAlignment: pw.CrossAxisAlignment.start,
                 children: [
@@ -84,7 +136,7 @@ class PdfGenerator {
                     child: pw.Column(
                       crossAxisAlignment: pw.CrossAxisAlignment.end,
                       children: [
-                        pw.Text("RÉFÉRENCE : RDV-${apt['id']}", style: const pw.TextStyle(fontSize: 10, color: PdfColors.grey)),
+                        pw.Text("REFERENCE : RDV-${apt['id']}", style: const pw.TextStyle(fontSize: 10, color: PdfColors.grey)),
                         pw.SizedBox(height: 10),
                         pw.Text("Date : $date", style: pw.TextStyle(fontSize: 13, fontWeight: pw.FontWeight.bold)),
                         pw.Text("Heure : $time", style: pw.TextStyle(fontSize: 13, fontWeight: pw.FontWeight.bold)),
@@ -93,49 +145,40 @@ class PdfGenerator {
                   ),
                 ],
               ),
-              
               pw.SizedBox(height: 40),
               pw.Divider(color: PdfColors.grey300),
               pw.SizedBox(height: 20),
-
-              // Observation Section
-              pw.Text("OBSERVATIONS MÉDICALES", style: pw.TextStyle(fontWeight: pw.FontWeight.bold, color: PdfColors.blue900)),
+              pw.Text("OBSERVATIONS MEDICALES", style: pw.TextStyle(fontWeight: pw.FontWeight.bold, color: PdfColors.blue900)),
               pw.SizedBox(height: 10),
-              pw.Text(apt['notes'] ?? "Le patient a été reçu pour une consultation de routine. Pas de symptômes alarmants signalés.", 
-                style: const pw.TextStyle(fontSize: 12, height: 1.5)),
-
+              pw.Text(
+                apt['notes']?.isNotEmpty == true
+                    ? apt['notes']
+                    : "Le patient a ete recu pour une consultation. Aucune observation particuliere.",
+                style: const pw.TextStyle(fontSize: 12, height: 1.5),
+              ),
               pw.SizedBox(height: 30),
-
-              // Prescription Section
               pw.Text("PRESCRIPTION / RECOMMANDATIONS", style: pw.TextStyle(fontWeight: pw.FontWeight.bold, color: PdfColors.blue900)),
               pw.SizedBox(height: 10),
-              pw.Bullet(text: "Suivi régulier de la tension artérielle.", style: const pw.TextStyle(fontSize: 11)),
-              pw.Bullet(text: "Hydratation adéquate et repos.", style: const pw.TextStyle(fontSize: 11)),
-              pw.Bullet(text: "Prochain RDV de contrôle dans 3 mois.", style: const pw.TextStyle(fontSize: 11)),
-
-              pw.Spacer(),//pousse le footer en bas de la page
-
-              // Footer
+              pw.Text(
+                apt['ordonnance']?.isNotEmpty == true
+                    ? apt['ordonnance']
+                    : "Aucune prescription renseignee.",
+                style: const pw.TextStyle(fontSize: 12, height: 1.5),
+              ),
+              pw.Spacer(),
               pw.Row(
                 mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
                 children: [
-                  pw.Column(
-                    crossAxisAlignment: pw.CrossAxisAlignment.start,
-                    children: [
-                      pw.Text("Document généré le ${DateTime.now().toString().split(' ')[0]}", 
-                        style: const pw.TextStyle(fontSize: 8, color: PdfColors.grey)),
-                     
-                    ],
-                  ),
-                  pw.Column(
-                    children: [
-                      pw.Container(
-                        height: 50,
-                        width: 100,
-                        decoration: pw.BoxDecoration(border: pw.Border.all(color: PdfColors.grey400, style: pw.BorderStyle.dashed)),
-                        child: pw.Center(child: pw.Text("Cachet & Signature", style: const pw.TextStyle(fontSize: 8, color: PdfColors.grey400))),
-                      ),
-                    ],
+                  pw.Text("Document genere le ${DateTime.now().toString().split(' ')[0]}",
+                      style: const pw.TextStyle(fontSize: 8, color: PdfColors.grey)),
+                  pw.Container(
+                    height: 50,
+                    width: 100,
+                    decoration: pw.BoxDecoration(
+                        border: pw.Border.all(color: PdfColors.grey400, style: pw.BorderStyle.dashed)),
+                    child: pw.Center(
+                        child: pw.Text("Cachet & Signature",
+                            style: const pw.TextStyle(fontSize: 8, color: PdfColors.grey400))),
                   ),
                 ],
               ),
@@ -145,32 +188,45 @@ class PdfGenerator {
       ),
     );
 
-    await Printing.layoutPdf(//affiche le pdf dans le viewer
-      onLayout: (PdfPageFormat format) async => pdf.save(),
-      name: "Compte_Rendu_${patientName.replaceAll(' ', '_')}.pdf",
-    );
+    final bytes = await pdf.save();
+    final filename = "Compte_Rendu_${patientName.replaceAll(' ', '_')}.pdf";
+    final savedPath = await _savePdfToDownloads(bytes, filename);
+
+    if (savedPath == null) {
+      // Fallback : partager si la sauvegarde échoue
+      await Printing.sharePdf(bytes: bytes, filename: filename);
+    }
   }
 
-  static Future<void> generateFullMedicalRecordPdf({
+  /// Retourne le chemin du fichier sauvegardé, ou null en cas d'échec.
+  /// Permet à l'appelant d'afficher un message à l'utilisateur.
+  static Future<String?> generateFullMedicalRecordPdf({
     required Map<String, dynamic> patient,
     required Map<String, dynamic> record,
     required List<dynamic> appointments,
   }) async {
     final pdf = pw.Document();
-    final String patientName = patient['nom'] ?? "Patient";
+    final String patientName = patient['nom'] ?? patient['user']?['username'] ?? "Patient";
+    final String telephone = patient['telephone'] ?? 'N/A';
+    final String adresse = patient['adresse'] ?? 'N/A';
     final nowStr = DateTime.now().toString().split(' ')[0];
+
+    final fontRegular = await PdfGoogleFonts.robotoRegular();
+    final fontBold = await PdfGoogleFonts.robotoBold();
 
     pdf.addPage(
       pw.MultiPage(
         pageFormat: PdfPageFormat.a4,
         margin: const pw.EdgeInsets.all(32),
+        theme: pw.ThemeData.withFont(base: fontRegular, bold: fontBold),
         header: (pw.Context context) => pw.Column(
           crossAxisAlignment: pw.CrossAxisAlignment.start,
           children: [
             pw.Row(
               mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
               children: [
-                pw.Text("DOSSIER MÉDICAL COMPLET", style: pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold, color: PdfColors.blue900)),
+                pw.Text("DOSSIER MEDICAL COMPLET",
+                    style: pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold, color: PdfColors.blue900)),
                 pw.Text("Date: $nowStr", style: const pw.TextStyle(fontSize: 10)),
               ],
             ),
@@ -179,34 +235,69 @@ class PdfGenerator {
           ],
         ),
         build: (pw.Context context) => [
-          // Informations Patient
           pw.Header(level: 0, child: pw.Text("Informations Personnelles")),
           pw.Row(
             children: [
-              pw.Expanded(child: pw.Text("Nom: $patientName", style: pw.TextStyle(fontWeight: pw.FontWeight.bold))),
-              pw.Expanded(child: pw.Text("Téléphone: ${patient['telephone'] ?? 'N/A'}")),
+              pw.Expanded(child: pw.Text("Nom: $patientName",
+                  style: pw.TextStyle(fontWeight: pw.FontWeight.bold))),
+              pw.Expanded(child: pw.Text("Tel: $telephone")),
             ],
           ),
-          pw.SizedBox(height: 10),
-          pw.Text("Adresse: ${patient['adresse'] ?? 'N/A'}"),
-          
+          pw.SizedBox(height: 5),
+          pw.Text("Adresse: $adresse"),
+
           pw.SizedBox(height: 20),
-          pw.Header(level: 0, child: pw.Text("Données Cliniques Générales")),
-          pw.Bullet(text: "Allergies: ${record['allergies'] ?? 'Aucune'}", style: const pw.TextStyle(fontSize: 12)),
-          pw.Bullet(text: "Historique: ${record['historique'] ?? 'Néant'}", style: const pw.TextStyle(fontSize: 12)),
-          pw.Bullet(text: "Médicaments actuels: ${record['medicaments'] ?? 'Aucun'}", style: const pw.TextStyle(fontSize: 12)),
-          
+          pw.Header(level: 0, child: pw.Text("Donnees Cliniques Generales")),
+
+          pw.Bullet(
+            text: "Allergies: ${(record['allergies'] ?? '').isNotEmpty ? record['allergies'] : 'Aucune'}",
+            style: const pw.TextStyle(fontSize: 12),
+          ),
+          pw.Bullet(
+            text: "Historique: ${(record['historique'] ?? '').isNotEmpty ? record['historique'] : 'Neant'}",
+            style: const pw.TextStyle(fontSize: 12),
+          ),
+          pw.Bullet(
+            text: "Medicaments: ${(record['medicaments'] ?? '').isNotEmpty ? record['medicaments'] : 'Aucun'}",
+            style: const pw.TextStyle(fontSize: 12),
+          ),
+
+          if ((record['ordonnance'] ?? '').isNotEmpty) ...[
+            pw.SizedBox(height: 10),
+            pw.Header(level: 1, child: pw.Text("Derniere Ordonnance")),
+            pw.Text(record['ordonnance'], style: const pw.TextStyle(fontSize: 12, height: 1.5)),
+          ],
+
+          if ((record['analyses'] ?? '').isNotEmpty) ...[
+            pw.SizedBox(height: 10),
+            pw.Header(level: 1, child: pw.Text("Analyses")),
+            pw.Text(record['analyses'], style: const pw.TextStyle(fontSize: 12, height: 1.5)),
+          ],
+
+          if ((record['radios'] ?? '').isNotEmpty) ...[
+            pw.SizedBox(height: 10),
+            pw.Header(level: 1, child: pw.Text("Radiographies")),
+            pw.Text(record['radios'], style: const pw.TextStyle(fontSize: 12, height: 1.5)),
+          ],
+
           pw.SizedBox(height: 20),
           pw.Header(level: 0, child: pw.Text("Historique des Consultations")),
-          
+
           if (appointments.isEmpty)
-            pw.Text("Aucune consultation enregistrée.", style: pw.TextStyle(fontStyle: pw.FontStyle.italic))
+            pw.Text("Aucune consultation enregistree.",
+                style: pw.TextStyle(fontStyle: pw.FontStyle.italic))
           else
             ...appointments.map((apt) {
-              final date = apt['appointmentDate']?.toString().split('T')[0] ?? "N/A";
-              final doctor = apt['doctor']?['nom'] ?? "Médecin";
+              final date = apt['appointmentDate']?.toString().split('T')[0]
+                  ?? apt['date_rendez_vous']?.toString().split('T')[0]
+                  ?? "N/A";
+              final docteur = apt['docteur'] ?? apt['doctor'];
+              final doctor = apt['doctorName']
+                  ?? docteur?['nom']
+                  ?? docteur?['user']?['username']
+                  ?? "Medecin";
               return pw.Container(
-                margin: const pw.EdgeInsets.only(bottom: 15),
+                margin: const pw.EdgeInsets.only(bottom: 12),
                 padding: const pw.EdgeInsets.all(10),
                 decoration: pw.BoxDecoration(
                   border: pw.Border.all(color: PdfColors.grey300),
@@ -218,27 +309,42 @@ class PdfGenerator {
                     pw.Row(
                       mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
                       children: [
-                        pw.Text("Date: $date", style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
-                        pw.Text("Dr. $doctor", style: pw.TextStyle(color: PdfColors.blue800)),
+                        pw.Text("Date: $date",
+                            style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
+                        pw.Text("Dr. $doctor",
+                            style: pw.TextStyle(color: PdfColors.blue800)),
                       ],
                     ),
-                    pw.SizedBox(height: 5),
-                    pw.Text("Motif/Notes: ${apt['ordonnance'] ?? 'Consultation terminée'}", style: const pw.TextStyle(fontSize: 11)),
+                    pw.SizedBox(height: 4),
+                    pw.Text(
+                      "Notes: ${(apt['ordonnance'] ?? apt['notes'] ?? '').isNotEmpty ? (apt['ordonnance'] ?? apt['notes']) : 'Consultation terminee'}",
+                      style: const pw.TextStyle(fontSize: 11),
+                    ),
                   ],
                 ),
               );
-            }).toList(),
+            }),
         ],
         footer: (pw.Context context) => pw.Align(
           alignment: pw.Alignment.centerRight,
-          child: pw.Text("Page ${context.pageNumber} sur ${context.pagesCount}", style: const pw.TextStyle(fontSize: 8, color: PdfColors.grey)),
+          child: pw.Text(
+            "Page ${context.pageNumber} sur ${context.pagesCount}",
+            style: const pw.TextStyle(fontSize: 8, color: PdfColors.grey),
+          ),
         ),
       ),
     );
 
-    await Printing.layoutPdf(
-      onLayout: (PdfPageFormat format) async => pdf.save(),
-      name: "Dossier_Medical_${patientName.replaceAll(' ', '_')}.pdf",
-    );
+    final bytes = await pdf.save();
+    final filename = "Dossier_Medical_${patientName.replaceAll(' ', '_')}.pdf";
+    final savedPath = await _savePdfToDownloads(bytes, filename);
+
+    if (savedPath == null) {
+      // Fallback : partager si la sauvegarde échoue
+      await Printing.sharePdf(bytes: bytes, filename: filename);
+      return null;
+    }
+
+    return savedPath;
   }
 }

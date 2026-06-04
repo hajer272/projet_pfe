@@ -54,7 +54,14 @@ module.exports = {
       }
     );
 
-    ctx.body = { data: conversations };
+    const formatted = conversations.map(c => ({
+      question: c.question,
+      answer: c.reponse,
+      contextType: c.type_contexte,
+      createdAt: c.createdAt,
+    }));
+
+    ctx.body = { data: formatted };
   },
 
   async sessions(ctx) {

@@ -164,9 +164,14 @@ async function handleNotifications(appointmentId, status) {
 
     // 1. Envoi de l'Email
     if (email) {
-      console.log(`[LIFECYCLE] Tentative d'envoi d'email à ${email}...`);
-      await sendEmail(email, subject, text);
-      console.log(`[LIFECYCLE] Email envoyé avec succès !`);
+      console.log(`[LIFECYCLE] Tentative d'envoi d'email à ${email} (Non-bloquant)...`);
+      sendEmail(email, subject, text)
+        .then(() => {
+          console.log(`[LIFECYCLE] Email envoyé avec succès !`);
+        })
+        .catch((err) => {
+          console.error(`[LIFECYCLE] Erreur d'envoi de l'email:`, err.message);
+        });
     }
 
     // 2. Envoi de la Notification Push (FCM)

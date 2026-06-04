@@ -39,15 +39,15 @@ module.exports = createCoreService('api::administrateur.administrateur', ({ stra
       throw err;
     }
 
-    try {
-      if(sendEmail) {
-        await sendEmail(email, "Compte administrator créé", `Bonjour ${username}
+    if (sendEmail) {
+      sendEmail(email, "Compte administrator créé", `Bonjour ${username}
 Votre compte a été créé.
 Email: ${email}
 Mot de passe: ${password}
-`);
-      }
-    } catch (err) { console.log("error email", err); }
+`).catch((err) => {
+        console.log("error email", err);
+      });
+    }
 
     return user;
   },

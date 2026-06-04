@@ -357,6 +357,8 @@ class _ProfileState extends State<Profile> {
                                       address: addressController.text.trim(),
                                     );
 
+                                    setModalState(() {});
+
                                     if (success) {
                                       if (context.mounted) {
                                         Navigator.pop(context);

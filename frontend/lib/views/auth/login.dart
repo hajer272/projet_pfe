@@ -35,13 +35,8 @@ class _LoginState extends State<Login> {
   @override
   void initState() {
     super.initState();
-    // Redirection automatique si déjà connecté
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final auth = context.read<AuthProvider>();
-      if (auth.isAuthenticated) {
-        _navigateToHome(auth);
-      }
-    });
+    // La gestion de la session est désormais assurée par SplashScreen
+    // Ne pas rediriger automatiquement depuis Login pour éviter les conflits de session
   }
 
   void _navigateToHome(AuthProvider auth) {

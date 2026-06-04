@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../../providers/dossier_medical_provider.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/utils/pdf_helper.dart';
+import '../../core/utils/pdf_generator.dart';
 
 class MedicalRecordView extends StatefulWidget {
   final String? patientId; 
@@ -77,11 +78,29 @@ class _MedicalRecordViewState extends State<MedicalRecordView> {
 
   Future<void> _saveChanges() async {
     if (record == null) return;
-    
+
     setState(() => isLoading = true);
     final recordProvider = context.read<DossierMedicalProvider>();
+
+    // IMPORTANT : L'API backend PUT /rendez-vous/dossier-patient/:id
+    // attend l'ID du PATIENT (pas l'ID du dossier médical).
+    // En mode médecin, widget.patientId contient l'ID du patient.
+    // En mode patient, on utilise l'ID du dossier (cas non éditable actuellement).
+    final idForUpdate = widget.patientId ?? record!['documentId']?.toString() ?? record!['id']?.toString();
+
+    if (idForUpdate == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Erreur : ID patient introuvable pour la mise à jour."),
+          backgroundColor: Colors.red,
+        ),
+      );
+      setState(() => isLoading = false);
+      return;
+    }
+
     final success = await recordProvider.updateRecord(
-      record!['documentId'] ?? record!['id'],
+      idForUpdate,
       historique: _historyController.text,
       allergies: _allergiesController.text,
       ordonnance: _ordonnanceController.text,
@@ -94,7 +113,10 @@ class _MedicalRecordViewState extends State<MedicalRecordView> {
 
     if (success) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Dossier médical mis à jour"), backgroundColor: Colors.green),
+        const SnackBar(
+          content: Text("✅ Dossier médical mis à jour avec succès"),
+          backgroundColor: Colors.green,
+        ),
       );
       setState(() {
         isEditing = false;
@@ -103,7 +125,10 @@ class _MedicalRecordViewState extends State<MedicalRecordView> {
       _loadRecord();
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text(" Erreur lors de la mise à jour"), backgroundColor: Colors.red),
+        SnackBar(
+          content: Text("Erreur lors de la mise à jour (ID: $idForUpdate)"),
+          backgroundColor: Colors.red,
+        ),
       );
       setState(() => isLoading = false);
     }
@@ -221,41 +246,115 @@ class _MedicalRecordViewState extends State<MedicalRecordView> {
       child: Column(
         children: [
           if (!isEditing && record != null)
-            Align(
-              alignment: Alignment.centerRight,
-              child: ElevatedButton.icon(
-                onPressed: () {
-                  PdfHelper.generateAndPrintPrescription(
-                    patientName: widget.patientName ?? "Patient",
-                    doctorName: widget.isDoctor ? "Dr." : "Votre Médecin",
-                    ordonnanceContent: _ordonnanceController.text,
-                    medicamentsContent: _medicamentsController.text,
-                  );
-                },
-                icon: const Icon(Icons.picture_as_pdf),
-                label: const Text("Générer PDF"),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.teal,
-                  foregroundColor: Colors.white,
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                // Bouton Ordonnance PDF
+                ElevatedButton.icon(
+                  onPressed: () async {
+                    try {
+                      final path = await PdfHelper.generateAndPrintPrescription(
+                        patientName: widget.patientName ?? "Patient",
+                        doctorName: widget.isDoctor
+                            ? "Votre Medecin"
+                            : (record?['docteur']?['nom'] ?? "Votre Medecin"),
+                        ordonnanceContent: _ordonnanceController.text,
+                        medicamentsContent: _medicamentsController.text,
+                      );
+                      if (mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              path != null
+                                  ? "✅ Ordonnance téléchargée dans : $path"
+                                  : "PDF ouvert dans le gestionnaire de fichiers",
+                            ),
+                            backgroundColor: Colors.green,
+                            duration: const Duration(seconds: 5),
+                          ),
+                        );
+                      }
+                    } catch (e) {
+                      if (mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text("Erreur PDF ordonnance : $e"),
+                            backgroundColor: Colors.red,
+                          ),
+                        );
+                      }
+                    }
+                  },
+                  icon: const Icon(Icons.description_outlined),
+                  label: const Text("Ordonnance PDF"),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.teal,
+                    foregroundColor: Colors.white,
+                  ),
                 ),
-              ),
+                const SizedBox(width: 10),
+                // Bouton Dossier Complet PDF
+                ElevatedButton.icon(
+                  onPressed: () async {
+                    try {
+                      final path = await PdfGenerator.generateFullMedicalRecordPdf(
+                        patient: {
+                          'nom': widget.patientName ?? 'Patient',
+                          'telephone': record?['telephone'] ?? '',
+                          'adresse': record?['adresse'] ?? '',
+                        },
+                        record: record ?? {},
+                        appointments: const [],
+                      );
+                      if (mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              path != null
+                                  ? "✅ Dossier téléchargé dans : $path"
+                                  : "PDF ouvert dans le gestionnaire de fichiers",
+                            ),
+                            backgroundColor: Colors.indigo,
+                            duration: const Duration(seconds: 5),
+                          ),
+                        );
+                      }
+                    } catch (e) {
+                      if (mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text("Erreur PDF dossier : $e"),
+                            backgroundColor: Colors.red,
+                          ),
+                        );
+                      }
+                    }
+                  },
+                  icon: const Icon(Icons.download),
+                  label: const Text("Dossier PDF"),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.indigo,
+                    foregroundColor: Colors.white,
+                  ),
+                ),
+              ],
             ),
           if (!isEditing && record != null) const SizedBox(height: 15),
           _buildSection(
-            title: "Médicaments Actuels",
+            title: "Medicaments Actuels",
             icon: Icons.medication,
             color: Colors.purple,
             controller: _medicamentsController,
-            hint: "Liste des médicaments...",
+            hint: "Liste des medicaments...",
             content: record!['medicaments'],
           ),
           const SizedBox(height: 20),
           _buildSection(
-            title: "Dernière Ordonnance",
+            title: "Derniere Ordonnance",
             icon: Icons.assignment,
             color: Colors.teal,
             controller: _ordonnanceController,
-            hint: "Détails de l'ordonnance...",
+            hint: "Details de l'ordonnance...",
             content: record!['ordonnance'],
             maxLines: 12,
           ),

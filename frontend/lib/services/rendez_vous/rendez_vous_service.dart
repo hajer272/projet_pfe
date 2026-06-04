@@ -72,9 +72,16 @@ class RendezVousService {
     try {
       final response = await _apiService.put('/rendez-vous/$id/annuler', {});
       return response.statusCode == 200;
+    } on DioException catch (e) {
+      final serverMsg = e.response?.data?['error']?['message']
+          ?? e.response?.data?['message']
+          ?? e.message
+          ?? "Erreur serveur inconnue";
+      print("Erreur annulation RDV (Dio): $serverMsg");
+      throw Exception(serverMsg);
     } catch (e) {
       print("Erreur annulation RDV : $e");
-      return false;
+      rethrow;
     }
   }
 

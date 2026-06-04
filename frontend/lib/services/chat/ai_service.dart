@@ -8,7 +8,7 @@ class AiService {
     if (kIsWeb) {
       return 'http://localhost:1337/api';
     } else {
-      return 'http://192.168.1.12:1337/api';
+      return 'http://192.168.1.16:1337/api';
     }
   }
   static const Duration _timeout = Duration(seconds: 45);

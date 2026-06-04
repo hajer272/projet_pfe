@@ -49,18 +49,17 @@ module.exports = {
 
       console.log("Profile created for user:", profile.id);
 
-      // --- Envoi de l'email de bienvenue ---
+      // --- Envoi de l'email de bienvenue (Non-bloquant) ---
       const { sendEmail } = require("../../../utils/email");
-      try {
-        await sendEmail(
-          emailLower,
-          "Bienvenue sur notre plateforme",
-          `Bonjour ${username},\n\nVotre compte a bien été créé.\nVous pouvez dès à présent vous connecter et prendre vos rendez-vous.\n\nCordialement,`
-        );
+      sendEmail(
+        emailLower,
+        "Bienvenue sur notre plateforme",
+        `Bonjour ${username},\n\nVotre compte a bien été créé.\nVous pouvez dès à présent vous connecter et prendre vos rendez-vous.\n\nCordialement,`
+      ).then(() => {
         console.log("Email de bienvenue envoyé à:", emailLower);
-      } catch (emailErr) {
+      }).catch((emailErr) => {
         console.error("Erreur lors de l'envoi de l'email de bienvenue:", emailErr.message);
-      }
+      });
 
     } catch (err) {
       console.error("Failed to create patient profile:", err.message);
@@ -236,39 +235,57 @@ module.exports = {
       .query("plugin::users-permissions.user")
       .findOne({ where: { id: userId } });
     if (!user) throw new Error("Utilisateur non trouvé");
-    let updateUser = null;
-    if (email && email !== user.email) {
+
+    if (email && email.toLowerCase() !== user.email.toLowerCase()) {
       const existing = await strapi.db
         .query("plugin::users-permissions.user")
-        .findOne({ where: { email } });
+        .findOne({ where: { email: email.toLowerCase() } });
       if (existing) throw new Error("Email déjà utilisé");
-
-      const updateUser = await strapi.db.query("plugin::users-permissions.user").update({
-        where: { id: userId },
-        data: { email: email || user.email, username: username || user.username },
-      });
     }
 
-    // Récupère le profile patient
-    const profile = await strapi.db
-      .query("api::patient.patient")
-      .findOne({ where: { user: userId } });
+    const updatedUser = await strapi.db.query("plugin::users-permissions.user").update({
+      where: { id: userId },
+      data: {
+        email: email ? email.toLowerCase() : user.email,
+        username: username || user.username,
+      },
+    });
 
-    let updatePatient = null;
+    let updatedProfile = null;
 
-    if (profile) {
-      updatePatient = await strapi.db
+    if (user.user_role === "doctor" || user.user_role === "Doctor") {
+      const docProfile = await strapi.db
+        .query("api::docteur.docteur")
+        .findOne({ where: { user: userId } });
+      if (docProfile) {
+        updatedProfile = await strapi.db
+          .query("api::docteur.docteur")
+          .update({
+            where: { id: docProfile.id },
+            data: {
+              adresse: address ?? docProfile.adresse,
+              telephone: phone ?? docProfile.telephone,
+            },
+          });
+      }
+    } else {
+      const patProfile = await strapi.db
         .query("api::patient.patient")
-        .update({
-          where: { id: profile.id },
-          data: {
-            adresse: address ?? profile.adresse,
-            telephone: phone ?? profile.telephone,
-          },
-        });
+        .findOne({ where: { user: userId } });
+      if (patProfile) {
+        updatedProfile = await strapi.db
+          .query("api::patient.patient")
+          .update({
+            where: { id: patProfile.id },
+            data: {
+              adresse: address ?? patProfile.adresse,
+              telephone: phone ?? patProfile.telephone,
+            },
+          });
+      }
     }
 
-    return { updateUser, updatePatient };
+    return { user: updatedUser, profile: updatedProfile };
   },
 
   async deleteAccount(userId) {

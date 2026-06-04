@@ -1,9 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:projet_pfe/core/constants/app_colors.dart';
-import 'package:projet_pfe/models/Patient/patient.dart';
-import 'package:projet_pfe/services/rendez_vous/rendez_vous_service.dart';
 import 'package:projet_pfe/views/chat/patient_doctor_chat_screen.dart';
-import 'package:projet_pfe/services/chat/firebase_chat_service.dart';
 import 'package:projet_pfe/core/utils/pdf_generator.dart';
 import 'package:projet_pfe/widgets/dialogs/review_dialog.dart';
 import 'package:provider/provider.dart';
@@ -144,8 +141,8 @@ class _RendezVousViewState extends State<RendezVousView> with SingleTickerProvid
         itemCount: items.length,
         itemBuilder: (context, index) {
           final apt = items[index];
-          final doctor = apt['docteur'] ?? apt['docteur_demande'] ?? apt['docteur_assigne'] ?? apt['doctor'];
-          final patient = apt['patient'];
+          // ignore: unused_local_variable
+          final _ = apt['docteur'] ?? apt['docteur_demande'] ?? apt['docteur_assigne'] ?? apt['doctor'];
           final slot = apt['time_slot'];
           final status = apt['statut_rendez_vous'] ?? apt['appointmentStatus'] ?? 'PENDING';
           final paymentStatus = apt['statut_paiement'] ?? apt['paymentStatus'] ?? 'unpaid';
@@ -314,21 +311,60 @@ class _RendezVousViewState extends State<RendezVousView> with SingleTickerProvid
 
   void _showMedicalRecord(Map<String, dynamic> apt) async {
     final patient = apt['patient'];
-    if (patient == null) return;
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("🔄 Préparation du dossier complet...")));
+    if (patient == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Données patient introuvables pour ce rendez-vous."),
+          backgroundColor: Colors.orange,
+        ),
+      );
+      return;
+    }
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text("🔄 Préparation du dossier complet...")),
+    );
     try {
       final recordProvider = context.read<DossierMedicalProvider>();
       await recordProvider.fetchMyRecord();
       final record = recordProvider.currentRecord;
       final allApts = context.read<RdvProvider>().appointments;
-      await PdfGenerator.generateFullMedicalRecordPdf(
-        patient: patient,
+
+      // Enrichir le patient avec les données disponibles dans l'appointment
+      final enrichedPatient = {
+        'nom': patient['nom'] ?? apt['doctorName'] ?? 'Patient',
+        'telephone': patient['telephone'] ?? '',
+        'adresse': patient['adresse'] ?? '',
+        ...Map<String, dynamic>.from(patient),
+      };
+
+      final savedPath = await PdfGenerator.generateFullMedicalRecordPdf(
+        patient: enrichedPatient,
         record: record ?? {},
         appointments: allApts,
       );
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              savedPath != null
+                  ? "✅ PDF téléchargé dans :\n$savedPath"
+                  : "📤 PDF prêt à être partagé",
+            ),
+            backgroundColor: savedPath != null ? Colors.green : Colors.blue,
+            duration: const Duration(seconds: 5),
+          ),
+        );
+      }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Erreur dossier : $e"), backgroundColor: Colors.red));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text("Erreur dossier : $e"),
+            backgroundColor: Colors.red,
+          ),
+        );
       }
     }
   }
@@ -350,9 +386,11 @@ class _RendezVousViewState extends State<RendezVousView> with SingleTickerProvid
     final success = await rdvProvider.cancelAppointment(id);
     if (mounted) {
       if (success) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Rendez-vous annulé"), backgroundColor: Colors.green));
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Rendez-vous annulé avec succès"), backgroundColor: Colors.green));
       } else {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Erreur lors de l'annulation"), backgroundColor: Colors.red));
+        final errorMsg = rdvProvider.errorMessage ?? "Erreur lors de l'annulation";
+        final cleanMsg = errorMsg.startsWith("Exception: ") ? errorMsg.substring("Exception: ".length) : errorMsg;
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(cleanMsg), backgroundColor: Colors.red, duration: const Duration(seconds: 5)));
       }
     }
   }

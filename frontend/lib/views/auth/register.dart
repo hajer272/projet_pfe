@@ -1,5 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:projet_pfe/providers/auth_provider.dart';
 import 'package:projet_pfe/core/constants/app_Strings.dart';
 import 'package:projet_pfe/services/auth/auth_service.dart';
 import 'package:projet_pfe/widgets/buttons/Primary_button.dart';
@@ -64,6 +66,11 @@ class _RegisterState extends State<Register> {
 
       print("DEBUG: Registration attempt for $email as $username");
       
+      // 🔑 IMPORTANT : Vider toute session existante avant de s'inscrire
+      // Évite que l'ancienne session d'un médecin redirige le nouvel utilisateur
+      final authProvider = context.read<AuthProvider>();
+      await authProvider.logout();
+
       // 1. Inscription
       await _authService.register(
         username: username,

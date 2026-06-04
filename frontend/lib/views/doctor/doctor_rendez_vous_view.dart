@@ -441,7 +441,15 @@ class _DoctorRendezVousViewState extends State<DoctorRendezVousView> {
 
   Future<void> _downloadFullPdf(Map<String, dynamic> apt) async {
     final patient = apt['patient'];
-    if (patient == null) return;
+    if (patient == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Données patient introuvables pour générer le PDF."),
+          backgroundColor: Colors.orange,
+        ),
+      );
+      return;
+    }
 
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text("🔄 Génération du dossier complet...")),
@@ -449,19 +457,46 @@ class _DoctorRendezVousViewState extends State<DoctorRendezVousView> {
 
     try {
       final recordProvider = context.read<DossierMedicalProvider>();
-      await recordProvider.fetchPatientRecord(patient['id']);
+      await recordProvider.fetchPatientRecord(patient['id'].toString());
       final record = recordProvider.currentRecord;
       final allApts = await _appointmentsFuture;
 
-      await PdfGenerator.generateFullMedicalRecordPdf(
-        patient: patient,
+      // Enrichir le patient avec toutes les données disponibles
+      final enrichedPatient = {
+        'nom': patient['nom'] ?? patient['user']?['username'] ?? 'Patient',
+        'telephone': patient['telephone'] ?? '',
+        'adresse': patient['adresse'] ?? '',
+        ...Map<String, dynamic>.from(patient),
+      };
+
+      final savedPath = await PdfGenerator.generateFullMedicalRecordPdf(
+        patient: enrichedPatient,
         record: record ?? {},
-        appointments: allApts.where((a) => a['patient']?['id'] == patient['id']).toList(),
+        appointments: allApts
+            .where((a) => a['patient']?['id'] == patient['id'])
+            .toList(),
       );
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              savedPath != null
+                  ? "✅ PDF téléchargé dans :\n$savedPath"
+                  : "📤 PDF prêt à être partagé",
+            ),
+            backgroundColor: savedPath != null ? Colors.green : Colors.blue,
+            duration: const Duration(seconds: 5),
+          ),
+        );
+      }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text("Erreur PDF : $e"), backgroundColor: Colors.red),
+          SnackBar(
+            content: Text("Erreur PDF : $e"),
+            backgroundColor: Colors.red,
+          ),
         );
       }
     }

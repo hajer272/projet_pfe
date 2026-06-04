@@ -78,13 +78,13 @@ module.exports = createCoreService('api::docteur.docteur', ({ strapi }) => ({
     }
 
     if (sendEmail) {
-      try {
-        await sendEmail(
-          email,
-          "Bienvenue Docteur",
-          `Bonjour Dr. ${finalUsername}\n\nVotre compte a été créé avec succès.\nEmail: ${email}\nMot de passe: ${finalPassword}\nSpécialité: ${finalSpeciality || 'Généraliste'}\n\nBienvenue dans notre équipe médicale !`
-        );
-      } catch (err) { console.error('Email doctor registration failed:', err.message); }
+      sendEmail(
+        email,
+        "Bienvenue Docteur",
+        `Bonjour Dr. ${finalUsername}\n\nVotre compte a été créé avec succès.\nEmail: ${email}\nMot de passe: ${finalPassword}\nSpécialité: ${finalSpeciality || 'Généraliste'}\n\nBienvenue dans notre équipe médicale !`
+      ).catch((err) => {
+        console.error('Email doctor registration failed:', err.message);
+      });
     }
 
     return user;

@@ -11,12 +11,12 @@ class ApiService {
 
   String get hostUrl {//retourne sans /api
     if (kIsWeb) return 'http://localhost:1337';
-    return 'http://192.168.1.12:1337';
+    return 'http://192.168.1.16:1337';
   }
 
   String _getBaseUrl() {
     if (kIsWeb) return 'http://localhost:1337/api';
-    return 'http://192.168.1.12:1337/api';
+    return 'http://192.168.1.16:1337/api';
   }
 
   //Constructeur privé appelé une seule fois

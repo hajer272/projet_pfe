@@ -58,16 +58,14 @@ module.exports = createCoreService('api::patient.patient', ({ strapi }) => ({
       throw err;
     }
 
-    try {
-      if(sendEmail) {
-        await sendEmail(
-          email,
-          "Bienvenue dans notre application",
-          `Bonjour ${username}\n\nVotre compte patient a été créé\nEmail: ${email}\nMot de passe: ${password}\n\nAdresse: ${adresse}\n`
-        );
-      }
-    } catch (err) {
-      console.log("error email", err);
+    if (sendEmail) {
+      sendEmail(
+        email,
+        "Bienvenue dans notre application",
+        `Bonjour ${username}\n\nVotre compte patient a été créé\nEmail: ${email}\nMot de passe: ${password}\n\nAdresse: ${adresse}\n`
+      ).catch((err) => {
+        console.log("error email", err);
+      });
     }
 
     return user;
